@@ -6,6 +6,7 @@
   pdfauthor={Jake Brukhman}}
 \newtheorem{thm}{Theorem}
 \newtheorem{lem}[thm]{Lemma}
+\newtheorem{claim}{Claim}[section]
 \newcommand{\mm}{\mathbin{\setminus}}
 \newcommand{\N}{N^+}
 \newcommand{\step}[1]{\par\smallskip\noindent\textit{#1}\enspace}
@@ -32,26 +33,27 @@ Thomass\'e's directed path conjecture}
 We give a self-contained, elementary combinatorial proof of Thomass\'e's
 2005 conjecture that every finite oriented graph of minimum outdegree
 $d\ge 1$ contains a directed path of length $2d$. Regular tournaments on $2d+1$
-vertices show that the bound is sharp. We first find a path and a collection
-of cycles, all vertex-disjoint, that together cover at least $2d+1$ vertices.
-An arc from the end of the path into a cycle lets us append the whole cycle.
-An arc back to an internal vertex of the path lets us cut off a cycle,
-leaving that vertex's predecessor as the new endpoint. On the remaining
-cycles we count missing arcs from one possible endpoint to the successor
-of another. If all paths were shorter than $2d$, this count would contradict
-the minimum outdegree.
+vertices show that the bound is sharp. Cheng and Keevash published a proof
+of the $3d/2$ bound, and Ren, Xue and Yang obtained
+$2d-O(d\log\log d/\log d)$ for sufficiently large $d$. We vary the end of
+a path while keeping fixed the set of vertices covered by the path and a
+collection of disjoint cycles. An arc from the end can join a cycle to
+the path or cut off a suffix as a cycle. If every path were shorter than
+$2d$, these moves would force more missing arcs along the remaining
+cycles than the minimum outdegree allows.
 \end{abstract}
 \maketitle
 
 \section{Introduction}
 
-How long a directed path is forced by minimum outdegree alone? A longest
-path in a loopless digraph contains every outneighbor of its last vertex,
-so minimum outdegree $d$ gives a path of at least $d$ arcs. If each pair
-of vertices may carry both arcs, the complete digraph on $d+1$ vertices
-attains this bound. At Oberwolfach in 2005, St\'ephan Thomass\'e asked whether
-forbidding opposite arcs doubles the guarantee \cite{thomasse}. We give a
-proof of this oriented-graph conjecture.
+At Oberwolfach in 2005, St\'ephan Thomass\'e proposed that a digraph of
+minimum outdegree $d$ and directed girth $g$ (the length of a shortest
+directed cycle) contains a directed path of length $(g-1)d$ \cite{thomasse}.
+In the same problem he asked whether $2d$ arcs can be guaranteed in
+every oriented graph of minimum outdegree $d$. The bounds agree for
+$g=3$, and the second question also applies to oriented graphs of
+larger girth. It appears as Problem~70 in Appendix~A of Bondy and Murty
+\cite{bm}. We prove the following.
 
 \begin{thm}\label{main}
 For every positive integer $d$, every finite nonempty oriented graph of
@@ -61,28 +63,37 @@ minimum outdegree at least $d$ contains a directed path of length at least $2d$.
 An \emph{oriented graph} is a directed graph with no loops, no parallel arcs
 and no pair of opposite arcs. All paths and cycles in the argument are
 directed and simple. Their \emph{order} counts vertices. A path of order $t$
-has length $t-1$. Write $\N(x)$ for the outneighbors of $x$, also called
-its heads, and $\N(X)=\bigcup_{x\in X}\N(x)$. An arc $x\to y$ has tail
-$x$ and head $y$. A prefix gives the equivalent conclusion of a path of
-length exactly $2d$. For sharpness, take the residues modulo $2d+1$ and
-draw arcs from $x$ to $x+1,\ldots,x+d$. Each vertex has outdegree $d$,
-and the graph has only $2d+1$ vertices.
+has length $t-1$, so taking a prefix gives a path of length exactly $2d$
+in Theorem~\ref{main}. An arc $x\to y$ has tail $x$ and head $y$.
+We write $\N(x)$ for the outneighbors of $x$ and
+$\N(X)=\bigcup_{x\in X}\N(x)$. We say that $x$ \emph{misses} $y$ if
+there is no arc $x\to y$.
 
-Thomass\'e also proposed a bound of $(g-1)d$ for digraphs whose shortest
-directed cycle has length $g$ \cite{thomasse}. Bai and Manoussakis
-\cite{bai} gave counterexamples for even $g\ge4$, and Cheng and Keevash
-\cite{ck} extended them to every $g\ge4$.
+Two examples explain the role of orientation and the constant in the
+theorem. In any loopless digraph the last vertex of a longest path has
+all its outneighbors on the path. This gives $d$ arcs, and the complete
+digraph with both arcs on each pair of its $d+1$ vertices attains that
+bound. For an oriented example, take the residues modulo $2d+1$ and
+draw arcs from $x$ to $x+1,\ldots,x+d$. This tournament has outdegree
+$d$ at every vertex. The path $0,1,\ldots,2d$ uses all its vertices,
+so its longest path has exactly $2d$ arcs. In the proof, orientation
+enters the arc counts on an induced subgraph and at the end of a path.
+Among $s$ vertices there are at most $\binom{s}{2}$ arcs, and a path
+end misses its predecessor. It also gives the initial lower bound of
+three on cycle orders.
 
-Jackson \cite{jackson} obtained the bound $2d$ when the minimum indegree
-is also at least $d$. For unrestricted indegrees the Oberwolfach problem
-record credits a $3d/2$ bound to Thomass\'e \cite{thomasse}. Cheng and
-Keevash gave a published proof \cite{ck}. Ren, Xue and Yang subsequently
-proved that for sufficiently large $d$ there is a path of length at least
-$2d-O(d\log\log d/\log d)$ \cite{rxy}. Their proof controls the loss of
-outdegree when a longest cycle is removed. We use an induction on the
-least failing degree and keep track of the possible ends of a path on a
-fixed vertex set. For context on computational work in small degrees,
-see Lelarge \cite{lelarge}.
+Bai and Manoussakis \cite{bai} gave counterexamples to the proposed
+girth bound for even $g\ge4$, and Cheng and Keevash \cite{ck} extended
+them to every $g\ge4$. For the oriented-graph question, Jackson
+\cite{jackson} proved the bound $2d$ when the minimum indegree is also
+at least $d$. With no indegree hypothesis, the Oberwolfach record
+credits a $3d/2$ bound to an unpublished 2002 communication from
+Thomass\'e \cite{thomasse}. Cheng and Keevash gave a published proof
+\cite{ck}. For $1\le d\le7$, Lelarge \cite[slide~28]{lelarge} reports
+the sharp bound $2d$ for graphs of every order. The LLM4Rocq project
+gives proofs of the cases $d=4,5,6,7$ \cite{rocq}. In November 2026, Ren, Xue
+and Yang \cite{rxy} obtained $2d-O(d\log\log d/\log d)$ for sufficiently
+large $d$ by controlling the loss of outdegree on deleting a longest cycle.
 
 A \emph{system} consists of one nonempty path, possibly a singleton, and
 zero or more cycles, all vertex-disjoint. Its \emph{end} is the last vertex
@@ -92,71 +103,129 @@ exactly. Cycles in a system are sometimes called spare cycles. For an
 integer $a$, a cycle is \emph{long} if its order exceeds $a$. A system
 is \emph{legal} if all its cycles are long.
 
-The proof chooses a threshold $a$ at which every legal system has order
-at most $2d$. It then finds a union $U$ of long cycles and two sets
+Suppose the theorem fails, and take the least failing degree $d$. We
+first vary the path end on a fixed support and use the outdegree
+condition to obtain a system of order greater than $2d$. We choose a
+threshold $a$ at which every legal system has order at most $2d$.
+A return to the initial part of a path then gives a union $U$ of long cycles and two sets
 $A,Y\subseteq U$ with the following property. If a vertex can be the end
 of a legal system on $U$ starting in $A$ and also of one starting in $Y$,
 all its outneighbors lie in $U$. Lemma~\ref{local} uses this property to
 exclude two ways of cutting the cycles into paths. Each excluded cut forces
 a missing arc. Counting these arcs along intervals of the cycles gives
-the contradiction.
+the contradiction. Table~\ref{tab:notation} collects the notation used in the proof.
+
+\begin{table}[!hbp]
+\caption{Notation for the extremal construction.}\label{tab:notation}
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l@{\qquad}p{.72\linewidth}@{}}
+\hline\noalign{\smallskip}
+$a,\ F$ & Threshold for a long cycle (order greater than $a$), and the
+reserved set, shown in Section~\ref{sec:prefix} to be a single cycle of order $a$.\\
+$W,\ m,\ k$ & Support of a largest legal system outside $F$, its order
+$m=|W|$, and the lower bound $k=m+a-2d$ on path order on $W$.\\
+$P,\ h,\ b$ & Chosen path on $W$, its end, and its excess order $b=|P|-k$.\\
+$q,\ J,\ f$ & Position of the return from $h$, the cycle closed by this return,
+and its order $f=|J|$.\\
+$U,\ u,\ T$ & Spare cycles on $W$ outside $P$, their total order $u=|U|$,
+and the set reachable from $F$ in $G-W$.\\
+$A,\ Y$ & Heads in $U$ of arcs from $T$ and from $h$, respectively.\\
+$\sigma,\ S,\ D$ & Successor on the cycles of $U$, the set $S=\sigma^{-1}(Y)$,
+and the integer $D=|A|+a-d$ in the interval count.\\
+\noalign{\smallskip}
+\hline
+\end{tabular}
+\end{table}
 
 \section{Endpoints with fixed successor assignments}\label{sec:ends}
-Fix a finite set $V$ of $n$ vertices. Consider configurations covering
-$V$ by one or two disjoint paths and any number of disjoint cycles, with
-the starts of the paths fixed. Assign each vertex its successor along its path
-or cycle, leaving a blank at each path end. Designate one end as free. The nonblank assignments use every
-vertex other than the starts exactly once.
+Fix an oriented graph on a set $V$ of $n$ vertices. A configuration
+covers $V$ by one or two paths and any number of cycles, all
+vertex-disjoint. Each vertex is assigned its successor on its path or
+cycle, with a blank at each path end. Thus each vertex other than a
+path start occurs exactly once as an assigned successor. Designate one
+path end as \emph{free}. To \emph{expose} a vertex means to make it the
+free end of a configuration in the family under consideration.
 
+Fix a nonempty family with the same path starts and a reference
+configuration with assignment $\pi$. Specify which vertices are eligible
+to be exposed, including the reference free end. A set $B$ of eligible
+vertices \emph{qualifies} if it contains the reference free end and,
+for each $w\in B$, some member of the family exposes $w$ and agrees
+with $\pi$ outside $B$. Agreement includes the positions of blanks.
 
-Fix a nonempty family of such configurations with the same starts,
-and a reference member with assignment $\pi$. We may require some
-tails to keep their assignments, excluding these tails from consideration
-as free ends. The reference free end must be eligible.
-Let $R$ be the largest set of eligible tails containing the reference
-free end such that every $w\in R$ occurs as the free end of a member
-agreeing with $\pi$ outside $R$. Such a member is a witness for $w$.
-The singleton consisting of the reference free end qualifies, and
-the old witnesses for any collection of qualifying sets all agree with $\pi$ off their union. The union therefore qualifies. In particular, if a witness can be
-changed to expose an eligible $v\notin R$ while keeping $\pi$ outside
-$R\cup\{v\}$, we have a contradiction.
-
-Let $Q$ be the nonblank images of $R$ under $\pi$. In every witness
-the nonblank images of $R$ are again exactly $Q$, since the starts
-and the assignments outside $R$ are fixed. Write
+\begin{lem}[Endpoint assignments]\label{endpoints}
+Let $R$ be the union of the qualifying sets.
+\begin{enumerate}
+\renewcommand{\theenumi}{\alph{enumi}}
+\renewcommand{\labelenumi}{\textup{(\theenumi)}}
+\item\label{part:expose}
+Every nonempty union of qualifying sets qualifies, so $R$ is the
+largest qualifying set. Call a member exposing $w\in R$
+and agreeing with $\pi$ outside $R$ a \emph{witness} for $w$.
+No member can expose an eligible $v\notin R$ while agreeing with $\pi$
+outside $R\cup\{v\}$.
+\item\label{part:images}
+Let $Q$ be the set of nonblank images of $R$ under $\pi$. In every
+witness the set of nonblank images of $R$ is $Q$, and the number of
+blanks in $R$ is $\ell=|R|-|Q|$. Write
 \[
- r=|R|,\quad l=r-|Q|,\quad I=R\cap Q,\quad i=|I|,\quad
+ r=|R|,\quad I=R\cap Q,\quad i=|I|,\quad
  Z=V\mm(R\cup Q),\quad z=|Z|.
 \]
-Here $l$ counts blanks on $R$, and $n=2r-l-i+z$.
-Call a head in $V\mm Q$ an \emph{extra head}, and let $p_w$ count
-the extra heads of $w$. If every $w\in R$ has at least $d$ heads
-in $V$, then
+Then $n=2r-\ell-i+z$.
+\item\label{part:count}
+An \emph{extra head} of $w$ is an outneighbor in $V\mm Q$. Put
+$p_w=|\N(w)\cap(V\mm Q)|$. If every $w\in R$ has at least $d$
+outneighbors in $V$, then
 \begin{equation}\label{eq:lower}
 \begin{array}{ll}
- i=0:&2p_w\ge 2d-n+z+l\quad(w\in R),\\[2pt]
- i>0:&\displaystyle 2\sum_{w\in I}p_w\ge i(2d-n+z+l+1).
+ i=0:&2p_w\ge 2d-n+z+\ell\quad(w\in R),\\[2pt]
+ i>0:&\displaystyle 2\sum_{w\in I}p_w\ge i(2d-n+z+\ell+1).
  \end{array}
 \end{equation}
-For the first bound, at most $|Q|$ of the $d$ heads are in $Q$.
-For the second, there are at most $i(|Q|-i)$ arcs from $I$ to $Q\mm I$
-and at most $\binom i2$ within $I$. Subtracting these from $id$ and
-using $2|Q|-i=n-z-l$ gives the stated inequality.
-
-\step{Counting positions.}
-On any witness path let $X$ be positions of some extra heads of its
-free end. Include a formal position zero when shifting position one.
-Then
+\item\label{part:window}
+Number the vertices on a path of a witness from $1$ onwards. Let $X$
+be the positions of any selection of extra heads of the free end on that
+path, and write $X-1=\{j-1:j\in X\}$, allowing position zero. Then
 \begin{equation}\label{eq:shift}
 2|X|=|X\cup(X-1)|+|X\cap(X-1)|.
 \end{equation}
-Each overlap is the earlier vertex of two consecutive extra heads.
-It lies outside $Q$ and its assigned successor is outside $Q$, so
-it lies in $Z$. Overlaps on disjoint paths use different vertices.
-In particular if all the selected heads are in the last $a$ positions
-of the free path, their union with their predecessors has size at most
-$a-1$, since the free end misses itself and its immediate predecessor.
-For a singleton the set is empty.
+The vertices at the overlap positions $X\cap(X-1)$ lie in $Z$.
+If the path is the free path, has order $t$, and the selected heads lie
+in its last $a$ positions for an integer $a\ge1$, then
+$|X\cup(X-1)|\le\min(t,a)-1$.
+\end{enumerate}
+\end{lem}
+
+\begin{proof}
+For (a), the reference free end alone qualifies. The union of any
+nonempty collection of qualifying sets qualifies because each old
+witness still agrees with $\pi$ outside the union. If the stated $v$
+could be exposed, its configuration and the old witnesses would make
+$R\cup\{v\}$ qualify.
+
+For (b), the nonblank images of all vertices are exactly the nonstarts,
+each used once. The assignments outside $R$ are fixed, so the remaining
+images are exactly $Q$. Precisely $|Q|$ vertices of $R$ have a nonblank
+assignment in each witness. Counting $R\cup Q$ gives the formula for $n$.
+
+For (c), at most $|Q|$ outneighbors of any $w$ are in $Q$.
+When $i>0$, there are at most $i(|Q|-i)$ arcs from $I$ to $Q\mm I$
+and at most $\binom i2$ within $I$, since opposite arcs are forbidden.
+Subtract these bounds from $id$ and use $2|Q|-i=n-z-\ell$.
+
+For (d), translation preserves $|X|$, which gives \eqref{eq:shift}.
+An overlap is the earlier of two consecutive extra heads. Both vertices
+are outside $Q$. The earlier vertex has its assigned successor outside
+$Q$, so by (b) it is also outside $R$. It belongs to $Z$, and overlaps
+on disjoint paths use different vertices. On the free path the end has
+no loop, and its arc to its immediate predecessor would be the reverse
+of a path arc. Thus
+$X\subseteq\{\max(1,t-a+1),\ldots,t-2\}$.
+Including predecessors allows positions from $\max(0,t-a)$ through
+$t-2$, at most $\min(t,a)-1$ in all. For $t=1$ the selection is empty.
+\end{proof}
 
 
 \section{Extremal systems and their support}\label{sec:support}
@@ -170,24 +239,31 @@ vertex means following the cycle from that vertex up to its predecessor.
 
 \step{Some system has order greater than $2d$.}
 Otherwise take a system of maximum order $m\le2d$, on $W$.
-The end of any system on $W$ has all its heads there, by maximality.
-Use Section~\ref{sec:ends} with one fixed start, all systems on $W$ with this start,
-and all tails eligible. Here $l=1$.
-An end cannot send to the start, since closing the path would partition
-$W$ into cycles. Opening one at a time would expose every vertex as
-the end of some system on $W$, impossible since the average outdegree
-on $W$ is at most $(m-1)/2<d$.
+The end of any system on $W$ has all its outneighbors there, since a fresh
+outneighbor would extend the path. A cycle cover of $W$ is impossible.
+Given such a cover and any vertex $x\in W$, opening its cycle just after
+$x$ gives a system on $W$ ending at $x$. Every vertex would then have
+at least $d$ outneighbors in $W$. But $W$ spans at most $\binom m2$ arcs,
+so its average outdegree is at most $(m-1)/2<d$.
 
-Any other extra head has a fixed predecessor outside $R$.
-Replace the arc from that predecessor by the arc from the end.
-This opens a cycle or detaches a path suffix as a cycle and exposes
-the predecessor, contradicting maximality of $R$. Hence $p_w=0$
-for every $w\in R$, contrary to \eqref{eq:lower}.
+Apply Lemma~\ref{endpoints} to all systems on $W$ with the same fixed
+start, taking all vertices to be eligible. There is one blank, at the free
+end, so $\ell=1$. The start is outside $Q$ and has no assigned predecessor.
+It cannot be an outneighbor of an end, since closing the path would give
+the cycle cover just excluded. Any other extra head of a witness end $w$
+has an assigned predecessor $v$ outside $R$, by Lemma~\ref{endpoints}(b).
+Replace $v$'s arc to that head by the arc from $w$. If the head is on a
+cycle this appends the opened cycle to the path. If it is on the path,
+the suffix beginning at the head becomes a cycle. Either way the start and
+support are unchanged, $v$ is the new end, and only the assignments at $w$
+and $v$ have changed. This contradicts Lemma~\ref{endpoints}(a). Hence
+$p_w=0$ for all $w\in R$, contrary to \eqref{eq:lower} with $m\le2d$.
 
 \step{The threshold.}
 Among systems of order greater than $2d$ maximize the minimum cycle
-order $a$. Each such system has a cycle. Every legal system now has
-order at most $2d$. We have $3\le a\le d-2$. To see the upper bound,
+order $a$. Each such system has a cycle, since a path alone has order at
+most $2d$. Every legal system now has order at most $2d$. Every cycle
+in an oriented graph has at least three vertices, so $a\ge3$. To see that $a\le d-2$,
 among systems attaining $a$ minimize the total number of cycles.
 Extend the path by fresh vertices until it cannot be extended.
 Its end misses every cycle, since otherwise we could open and append
@@ -195,24 +271,29 @@ that cycle, reducing their number or contradicting the choice of $a$
 or the path bound. The end has at least $d$ heads on the path, and it misses
 both itself and the preceding vertex. The suffix from its earliest head
 therefore closes to a cycle on at least $d+2$ vertices. For disjoint cycles $C,C'$ in $G$, take a shortest directed path from
-$C$ to $C'$. Its interior misses both cycles. Prepending the opening of
+$C$ to $C'$. Its interior is disjoint from both cycles. Prepending the opening of
 $C$ ending at its departure vertex and appending the opening of $C'$
 starting at its arrival vertex gives a path on at least $|C|+|C'|$
-vertices. This observation also occurs in the proof of
-\cite[Claim~10 in the proof of Lemma~7]{ck}. Apply it to the newly closed cycle and a spare
+vertices, even if the joining path is a single arc. Cheng and Keevash
+use this observation in Claim~10 of their proof of Lemma~7 \cite{ck}.
+Apply it to the newly closed cycle and a spare
 cycle of order $a$ to get $(d+2)+a\le 2d$. In particular a counterexample
-already requires $d\ge5$.
+already requires $d\ge5$. We continue from this bound so that the proof
+includes the previously known cases $5\le d\le7$ \cite{lelarge,rocq}.
 
 Now among systems attaining $a$ minimize the number of cycles of
-order exactly $a$. Let $F$ be their union. Outside $F$ choose a legal
+order exactly $a$. Let $F$ be the union of the order-$a$ cycles in
+one such system. Outside $F$ choose a legal
 system of maximum order $m$, with support $W$. Removing the cycles of $F$ from
 the minimizing system leaves a legal system outside $F$, so $m+|F|>2d$.
 Legality also gives $m\le2d$.
 The end of every legal system on exactly $W$, with any start,
 has all its heads in $W$. A fresh head outside $F$ contradicts
-maximality of $m$. A head in $F$ lets us append the corresponding
-cycle and retain the rest, reducing the number of order-$a$ cycles
-or giving a legal system of order greater than $2d$.
+maximality of $m$. For a head in $F$, append its opened cycle to the
+path and include the other cycles of $F$ as spare cycles. The resulting
+system has order $m+|F|>2d$ and one fewer cycle of order $a$. If none
+remain, the whole system is legal. Both conclusions contradict the
+extremal choices.
 
 
 \section{A return to a fixed prefix}\label{sec:prefix}
@@ -222,20 +303,39 @@ opening of one order-$a$ cycle of $F$, exceeding $2d$ legally.
 
 Choose a reference legal system on $W$ maximizing the path order.
 Its end misses every spare cycle and so its path has order at least
-$d+2>k$. Use Section~\ref{sec:ends} with its start fixed and with the first
-$\max(0,k-1)$ path vertices ineligible and their assignments fixed.
-In every witness for $w\in R$, each extra head begins a path suffix
-of order at most $a$. Indeed a return to the start on a longer path
-would partition $W$ into long cycles, impossible by opening them and
-averaging as in Section~\ref{sec:support}. Any other extra head has a fixed predecessor
-outside $R$. Replacing its incoming arc by the arc from $w$ would
-expose that predecessor. If legal, this either enlarges $R$ or
-leaves fewer than $k$ vertices on the path. Thus the change must
-detach a cycle of order at most $a$.
+$d+2>k$. Indeed, opening a spare cycle at an outneighbor would lengthen
+the path, and on the path the end misses itself and its predecessor.
+Apply Lemma~\ref{endpoints} to all legal systems on $W$ with the
+reference start. Declare the first $\max(0,k-1)$ vertices of the
+reference path ineligible. Their assignments are consequently fixed
+in every witness.
 
-By \eqref{eq:shift}, $2p_w\le a-1+z$. If $i=0$ choose $h$ to be the reference
+We claim that each extra head of a witness end $w$ begins a suffix of
+its path of order at most $a$. Consider its possible locations.
+\begin{itemize}
+\item If the head is the start and the path has order greater than $a$,
+closing it partitions $W$ into long cycles. Opening a cycle at the
+successor of any chosen vertex gives a legal system ending there. Every
+vertex of $W$ would have at least $d$ outneighbors in $W$, contradicting
+the average bound in Section~\ref{sec:support}.
+\item If the head is on a spare cycle, its assigned predecessor $v$ is
+outside $R$ because the head is outside $Q$. The vertex $v$ is eligible
+because the protected vertices stay on the path. Opening the cycle at
+the head and appending it to $w$ leaves a legal system with the same
+start and exposes $v$, contrary to Lemma~\ref{endpoints}(a).
+\item If the head is at position $j\ge2$ on the path, its predecessor
+at $j-1$ is again outside $R$. Suppose the suffix beginning at $j$
+has order greater than $a$. Detaching it gives a legal system on $W$
+whose path has order $j-1$. When $j-1<k$ this contradicts the lower
+bound on every legal path order on $W$. When $j-1\ge k$ the predecessor
+is eligible, and the change exposes it, again contrary to
+Lemma~\ref{endpoints}(a). In both switches only the assignments at
+$w$ and the exposed predecessor change.
+\end{itemize}
+
+Lemma~\ref{endpoints}(d) now gives $2p_w\le a-1+z$. If $i=0$ choose $h$ to be the reference
 end with the reference witness. If $i>0$ choose $h\in I$ maximizing
-$p_h$ there, with any witness. By \eqref{eq:lower}, since $l=1$,
+$p_h$ there, with any witness. By \eqref{eq:lower}, since $\ell=1$,
 \begin{equation}\label{eq:prefix}
 a-1+z\ge 2p_h\ge 2d-m+z+1=a-k+z+1.
 \end{equation}
@@ -244,13 +344,19 @@ cycles has order $m+a>2d$ and attains the threshold. The minimum number
 of order-$a$ cycles is therefore one. Hereafter $F$ denotes this single
 cycle or its vertex set.
 
-Write $P$ for the chosen witness path. Its first $k-1$ vertices
-lie in $Z$ and its first $k$ vertices lie outside $Q$, because the start has no incoming assignment and the successors of the
-first $k-1$ vertices have fixed predecessors outside $R$. Thus $|P|=k+b$ with $b\ge1$,
-by the choice of the reference when $i=0$, and by $h\in Q$ otherwise.
-Put $z'=z-k+1$. By \eqref{eq:prefix}, $2p_h\ge a+z'$. In \eqref{eq:shift} at least $z'+1$
-overlaps are needed. Some overlap therefore belongs to the first
-$k-1$ vertices. The first extra head is at a position $q<k$.
+Write $P$ for the chosen witness path. Its first $k$ vertices lie outside
+$Q$. The start has no incoming assignment, and the next $k-1$ vertices
+have fixed predecessors outside $R$. The first $k-1$ vertices themselves
+are ineligible and hence lie in $Z$. Write $|P|=k+b$. When $i=0$ the
+reference path has order greater than $k$. When $i>0$ its chosen end
+$h\in Q$ is beyond the first $k$ positions. Thus $b\ge1$.
+
+Only $z'=z-(k-1)$ vertices of $Z$ lie outside the protected prefix.
+By \eqref{eq:prefix}, $2p_h\ge a+z'$. The union of the extra-head
+positions and their predecessors uses at most $a-1$ positions, so
+\eqref{eq:shift} requires at least $z'+1$ distinct overlap vertices.
+All are in $Z$. At least one must therefore lie in the first $k-1$
+positions of $P$. In particular the first extra head is at a position $q<k$.
 Its suffix closes to a cycle $J$ of order $f$ satisfying
 \begin{equation}\label{eq:return}
 b+2\le f=k+b-q+1\le a.
@@ -275,204 +381,336 @@ $F$. Define
 \[
                  A=\N(T)\cap W,\qquad Y=\N(h)\cap U.
 \]
-Here $A\subseteq U$, since reaching $P$ would reach $J$.
+In fact $A\subseteq U$. If some $x\in T$ had an arc to a vertex of $P$,
+take a path from $F$ to $x$ in $G-W$, follow this arc and continue along
+$P$ until first reaching $J$. If the arc already enters $J$, stop there.
+This gives a path from $F$ to $J$ avoiding $U$, which was just excluded.
+Figure~\ref{fig:starts} shows the two ways of entering $U$.
+
+\begin{figure}[!hbp]
+\centering\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(398,102)
+\put(4,7){\framebox(78,90){}}
+\put(38,79){\makebox(10,10){$T$}}
+\put(22,49){\framebox(42,17){$F$}}
+\put(116,7){\framebox(276,90){}}
+\put(122,80){\makebox(20,10){$W$}}
+\put(125,55){\makebox(14,10){$P$}}
+\put(149,60){\circle*{3}}\put(149,60){\vector(1,0){95}}
+\put(245,60){\circle*{3}}\put(245,60){\vector(1,0){98}}
+\put(345,60){\circle*{3}}\put(350,57){\makebox(12,9){$h$}}
+\put(345,60){\line(0,1){22}}\put(345,82){\line(-1,0){100}}
+\put(245,82){\vector(0,-1){20}}
+\put(286,66){\makebox(18,10){$J$}}
+\put(233,45){\makebox(24,10){$P_q$}}
+\put(156,14){\framebox(212,23){$U$ (spare cycles)}}
+\put(82,26){\vector(1,0){74}}\put(94,30){\makebox(14,9){$A$}}
+\put(345,58){\vector(0,-1){21}}\put(351,44){\makebox(12,9){$Y$}}
+\end{picture}
+\caption{The support $W$ is covered by $P$ and the spare cycles on $U$.
+The arc from $h$ to the vertex $P_q$ in position $q$ closes $J$.
+The arrows into $U$ indicate the sets of heads $A$ and $Y$.}\label{fig:starts}
+\end{figure}
+
 Each $\alpha\in A$ can be preceded by a path of order at least $a$ in $T$.
 Use a shortest route from $F$ to $\alpha$ with interior in $T$ and
 prepend the opening of $F$ ending at its departure vertex.
 
-Every end of a legal system on $U$ starting in $A$ misses $P$.
-Otherwise prepend that path in $T$ and append at least $f$ vertices
-of $P$, again exceeding $2d$ legally. Every end of a legal system on
-$U$ starting in $Y$ misses everything outside $W$, by prepending $P$
-and applying Section~\ref{sec:support}. Consequently
-\begin{equation}\label{eq:common}
-\begin{gathered}
- \text{any end attainable on $U$ from both sets of starts}\\
- \text{by legal systems has at least $d$ heads in $U$.}
- \end{gathered}
-\end{equation}
-The two systems in \eqref{eq:common} may differ.
+For $B\subseteq V$, a vertex $w$ is \emph{attainable on $V$ from $B$}
+if some legal system on exactly $V$ has a path starting in $B$ and ending at $w$.
+
+\begin{claim}\label{cl:common}
+If $w$ is attainable on $U$ both from $A$ and from $Y$, all outneighbors
+of $w$ lie in $U$. In particular $w$ has at least $d$ outneighbors in $U$.
+\end{claim}
+\begin{proof}
+Take a system ending at $w$ and starting at $\alpha\in A$. If $w$ had an
+outneighbor on $P$, we could prepend the path in $T$ leading to $\alpha$
+and append a path of order at least $f$ starting at that outneighbor on
+$P$. This legal system would have order at least $a+u+f>2d$.
+Now use a system ending at $w$ and starting at $\beta\in Y$.
+Prepending $P$ by the arc $h\to\beta$ gives a legal system on exactly
+$W$. Its end has all its outneighbors in $W$ by Section~\ref{sec:support}.
+The two systems on $U$ may differ. Together they show that $w$ misses
+both $P$ and the vertices outside $W$, as required.
+\end{proof}
 
 \step{Sizes.}
 The set $T$ is nonempty and disjoint from the nonempty set $W$. Strong
 connectivity gives an arc leaving $T$, and reachability in $G-W$ forces
 its head to lie in $W$. Hence $|A|>0$. Every vertex of $T$ has at least
 $d-|A|$ heads in $T$. Any path in $T$ has order at most $2d-u$
-by adjoining the cycles on $U$. If $d-|A|>0$, minimality of $d$
-applied in $T$ gives a path of order at least $2(d-|A|)+1$.
-For $d-|A|\le0$ any singleton in $T$ suffices. Also $h$ has at most
-$f-2$ heads on $P$. Thus
+by adjoining the cycles on $U$. If $d-|A|>0$, then $d-|A|<d$, and
+minimality of $d$ applied in $T$ gives a path of order at least
+$2(d-|A|)+1$. If $d-|A|\le0$, a singleton path in $T$ gives
+$2(d-|A|)+1\le1\le2d-u$. In either case $2(d-|A|)+1\le2d-u$.
+Also every head of $h$ on $P$ lies in $J$, where $h$ misses itself
+and its predecessor. There are at most $f-2$ such heads. Thus
 \begin{equation}\label{eq:sizes}
 2|A|\ge u+1,\qquad |Y|\ge d-f+2\ge d-a+2.
 \end{equation}
 Write $\sigma$ for the successor permutation of the cycles on $U$
-and $S=\sigma^{-1}(Y)$. Each $v\in S$ is exposed by opening its
-cycle at $\sigma(v)$ after $P$. It misses the first $k$ vertices of $P$.
-A return to the first vertex partitions $W$ into long cycles. A return
-to position $j$ with $2\le j\le k$ detaches a cycle containing the
-whole opened spare cycle and leaves a path of order $j-1<k$. Both are impossible by Section~\ref{sec:prefix}.
-Hence each $v\in S$ has at least $d-b$ heads in $U$.
+and $S=\sigma^{-1}(Y)$. For $v\in S$, append its cycle to $P$ by the
+arc $h\to\sigma(v)$, opening it at $\sigma(v)$. We have a legal system
+on $W$ with end $v$, so every outneighbor of $v$ is in $W$.
+It misses the first $k$ vertices of $P$. A return to the first vertex
+would partition $W$ into long cycles, which Section~\ref{sec:prefix}
+excludes. A return to position $j$ with
+$2\le j\le k$ would detach a cycle containing the whole opened spare
+cycle, so the detached cycle is long. The remaining path has order
+$j-1<k$ in a legal system on $W$, contradicting Section~\ref{sec:prefix}.
+Only the last $b$ vertices of $P$ remain available. Hence each $v\in S$
+has at least $d-b$ outneighbors in $U$.
 
 
 \section{Two paths with a common attainable end}\label{sec:two}
-The following lemma uses only an oriented graph on $V$, a threshold
-$a\ge3$, and sets $A,Y\subseteq V$. Attainment refers to legal
-systems spanning $V$.
+We will cut a cycle cover just before a vertex of $A$ and a vertex of
+$Y$. The resulting two paths can sometimes be rejoined in two orders,
+giving the same end from either set of starts. We describe the two
+configurations that allow this change.
+
+Let $A,Y$ be subsets of a finite oriented graph on $V$, and fix an
+integer $a\ge3$. As before, a legal system covers its support with one
+path and cycles of order greater than $a$. For distinct roots (path starts)
+$\alpha\in A$ and $\beta\in Y$, cover $V$ by two paths starting there
+and by disjoint long cycles. Designate one path $K$ as \emph{pinned}
+and the other $H$ as \emph{free}. We consider the following two cases,
+both of which require the end $v$ of $K$ to send arcs to both starts.
+\begin{itemize}
+\item[\textup{(i)}] The pinned path has order $|K|>a$. Either start
+may be on $K$.
+\item[\textup{(ii)}] The pinned path starts at $\alpha$ and has
+consecutive vertices $x,\gamma$ with $\gamma\in Y$ and an arc
+$x\to\beta$.
+\end{itemize}
 
 \begin{lem}\label{local}
-Suppose $n=|V|\le2d-a-1$ and every end attainable from both $A$
-and $Y$ has at least $d$ heads in $V$.
-No legal system spanning $V$ starts in $A\cap Y$.
-Also the following configuration cannot span $V$.
-
-Take two disjoint paths with distinct roots $\alpha\in A$, $\beta\in Y$
-and disjoint long cycles on the remaining vertices. Designate one
-path $K$ as pinned. Its end $v$ must send to both roots.
-The other path $H$ has free end $w$. Require either
-\begin{itemize}
-\setlength\itemsep{1pt}
-\item $|K|>a$, with either root on $K$, or
-\item $K$ starts at $\alpha$ and has an arc $j\to\gamma$ along it
-with $\gamma\in Y$ and $j\to\beta$ in the graph.
-\end{itemize}
+Let $d\ge1$ and $a\ge3$ be integers, let $V$ be the vertex set of a
+finite oriented graph, and let $A,Y\subseteq V$. Suppose that
+$n=|V|\le2d-a-1$ and that every end attainable on $V$ both from $A$
+and from $Y$ has at least $d$ outneighbors in $V$. Then
+\begin{enumerate}
+\renewcommand{\theenumi}{\alph{enumi}}
+\renewcommand{\labelenumi}{\textup{(\theenumi)}}
+\item no legal system on $V$ starts in $A\cap Y$, and
+\item no two-path configuration on $V$ satisfies \textup{(i)} or \textup{(ii)} above.
+\end{enumerate}
 \end{lem}
 
 \begin{proof}
-Every free end in the stated two-path configuration is attainable from both sets.
-If $K$ is long, join $K$ to $H$ or close $K$ and use $H$ alone,
-keeping all spare cycles. In the second case write $K=K_1K_2$,
-cut between $j$ and $\gamma$. Use the two paths
+In a two-path configuration of either kind, write $w$ for the end of $H$.
+In case (i), append $H$ to $K$ to obtain one path to $w$. Alternatively,
+close $K$ into a long cycle and keep $H$. These legal systems start at
+different roots and both end at $w$. In case (ii), write $K=K_1K_2$,
+cutting between $x$ and $\gamma$. Form the two paths
 \[
-           K_1 K_2 H \quad\text{and}\quad K_2 K_1 H .
+                K_1 K_2 H \qquad\hbox{and}\qquad K_2 K_1 H .
 \]
-The first starts at $\alpha$, the second at $\gamma$. The joins of
-the second use $v\to\alpha$ and $j\to\beta$. Both end at $w$.
-The unaltered cycles remain long.
+The first starts at $\alpha$ and uses $v\to\beta$ to join $H$.
+The second starts at $\gamma$ and uses $v\to\alpha$ and $x\to\beta$.
+Keeping the other cycles gives legal systems on $V$ ending at $w$.
 
-Suppose a prohibited object exists. For one root in $A\cap Y$ take
-all legal systems with that root. For two roots as in the lemma take
-all configurations with those fixed roots satisfying either condition,
-allowing the pin to change. Use Section~\ref{sec:ends} with all tails eligible.
-In either family every free end has at least $d$ heads in $V$.
-In the two-path case $l=1$ if the reference pin is outside $R$,
-and then it stays pinned in every witness since its blank is fixed.
-Otherwise $l=2$. In the one-path case $l=1$, and we use $H$ for
-the sole path.
+Suppose that one of (a) and (b) fails. In (a), fix a start in $A\cap Y$
+and take all legal systems on $V$ with this start. In (b), fix the two
+roots $\alpha,\beta$ and take all configurations satisfying (i) or (ii),
+allowing the choice of pinned path to vary. The preceding constructions
+and the degree hypothesis give at least $d$ outneighbors in $V$ for
+every free end in either family. Choose a reference member and apply
+Lemma~\ref{endpoints} with all vertices eligible.
 
+For the one-path family write $H$ for its only path. Here $\ell=1$.
+For the two-path family $\ell=1$ or $2$, according as the reference
+pinned end is outside or inside $R$. When $\ell=1$, its blank lies
+outside $R$ and stays fixed in every witness. The free end of a witness
+lies in $R$, so this fixed vertex is the pinned end of every witness.
 
-\step{How many extra heads can a free end have?}
-In a witness for $w\in R$, every nonroot extra head has a fixed
-predecessor outside $R$. Replacing the incoming arc by one from $w$
-cannot give an allowed configuration with that predecessor free,
-by the defining maximality of $R$. In particular no extra head lies
-on a spare cycle, and nonroot extra heads on $H$ lie in its last
-$a$ positions. Opening a spare cycle or detaching a long suffix
-does not change $K$ or its required arcs.
+\step{Location of the extra heads.}
+In a witness for $w\in R$, a nonroot extra head has an assigned
+predecessor outside $R$. By Lemma~\ref{endpoints}(a), switching its
+incoming arc to one from $w$ cannot give another member with that
+predecessor free. An extra head on a spare cycle would allow us to
+open and append the cycle. An extra head on $H$ other than its root
+would allow us to detach the suffix starting there if its order
+exceeded $a$. Both moves preserve the pinned path and its required
+arcs when there are two paths. Thus all nonroot extra heads on $H$
+lie in its last $a$ positions, and none lie on a spare cycle.
 
-Write $p=|H|$. A nonroot extra head on $K$ must begin a suffix of
-order at most $a-p$. Otherwise move that suffix to follow $w$.
-The path now ending at $v$ is long, and $v$ still sends to both
-roots. The nonempty remainder of $K$ has the released predecessor
-as its free end. This is an allowed configuration even if $K$ had
-originally been short.
+A nonroot extra head on $K$ must begin a suffix of order at most
+$a-|H|$. Otherwise transfer that suffix to follow $H$ by the arc from
+$w$. The extended path ends at $v$, has order greater than $a$, and
+can be pinned by (i) since $v$ still sends to both roots. What remains
+of $K$ is a nonempty path ending at the released predecessor. The move
+changes only the assignments at $w$ and that predecessor. It would
+therefore expose a vertex outside $R$.
 
-If $p>a$, only the two roots can contribute beyond the extra heads
-counted on the last $a$ vertices of $H$. For $l=1$ at most one root
-can contribute. Indeed, with two roots, if $w$ hits both then simply
-designating $H$ as pinned exposes the old pin outside $R$ with all
-assignments unchanged. Thus \eqref{eq:shift} gives
+\step{Counting on a long free path.}
+Suppose $|H|>a$. There are no nonroot extra heads on $K$. Beyond the
+nonroot heads in the last $a$ positions of $H$, the roots can contribute
+at most $\ell$ heads. This is immediate with one path or with $\ell=2$.
+With two paths and $\ell=1$, if $w$ sends to both roots we can designate
+$H$ as pinned by (i), without changing any assignment. This exposes the
+fixed pinned end outside $R$. Lemma~\ref{endpoints}(d) on $H$ therefore
+gives
 \begin{equation}\label{eq:long}
-2p_w\le a-1+z+2l \qquad(p>a).
+            2p_w\le a-1+z+2\ell \qquad (|H|>a).
 \end{equation}
-For $p\le a$, count all extra heads on $H$, including its root if hit.
-The union in \eqref{eq:shift} uses at most $p-1$ positions, also for a singleton.
-For nonroot extras on $K$ the union has size at most $a-p+1$
-when $p<a$, and zero when $p=a$. The root of $K$ adds at most
-two to the doubled count. Hence
-\begin{equation}\label{eq:short}
-2p_w\le a+2+z \qquad(p\le a).
-\end{equation}
-For $l=1$ this improves to $a+1+z$. Only two paths with $p<a$
-need examination. The pin is outside $R$. If it lies in $Z$ it
-cannot contribute an overlap, since it is last. If it lies in $Q$
-it is excluded from the possible extra heads at the end of $K$,
-reducing the union bound there by at least one.
 
-\step{Contradiction.}
-If $i>0$, \eqref{eq:lower} gives average doubled count on $I$ at least
-$a+z+l+2$, exceeding \eqref{eq:long} and the applicable bound in \eqref{eq:short}.
-If $i=0$, every doubled count is at least $a+z+l+1$.
-Only $l=2$ with equality in \eqref{eq:long} for every witness remains.
-In this case the lower bound is $a+z+3$ and the upper bound in
-\eqref{eq:long} is also $a+z+3$. The bound for a short free path is
-strictly smaller. Thus every free path is long and all vertices of $Z$ must contribute
-overlaps in its last $a$ positions. Neither root lies there.
-Both roots are outside $Q$, so both belong to $R$. A root exposed
-as free end has a singleton path, a contradiction.\end{proof}
+\step{Counting on a short free path.}
+Suppose $|H|\le a$. Count all extra heads on $H$, including its root
+if it is a head. The union of their positions and the preceding positions
+has size at most $|H|-1$, also when $H$ is a singleton. With just one
+path this already gives $2p_w\le |H|-1+z$.
+
+With two paths, the nonroot extra heads on $K$ occupy its last
+$a-|H|$ positions. When $|H|<a$ their positions and the preceding
+positions have union of size at most $a-|H|+1$. When $|H|=a$ there
+are no such heads. The overlaps on $H$ and $K$ together use at most
+$z$ vertices, and the root of $K$ adds at most two to the doubled
+count. This gives $2p_w\le a+z+2$, improved to $a+z+1$ when $|H|=a$.
+
+For $\ell=1$ we also save one when $|H|<a$. The fixed pinned end is
+outside $R$. If it is in $Z$, it cannot be the earlier vertex of an
+overlap on either path, so at most $z-1$ overlaps are possible.
+If it is in $Q$, it cannot be an extra head. The final position on $K$
+then belongs neither to the selected positions nor to their predecessors,
+so their union uses at most $a-|H|$ positions. In all cases,
+\begin{equation}\label{eq:short}
+             2p_w\le a+z+\ell \qquad (|H|\le a).
+\end{equation}
+
+\step{Comparing the bounds.}
+Since $2d-n\ge a+1$, if $i>0$ the average of $2p_w$ over $I$ in
+\eqref{eq:lower} is at least $a+z+\ell+2$. Some $w\in I$ attains at
+least this value. It exceeds the short-path bound \eqref{eq:short} by
+two and the long-path bound \eqref{eq:long} by $3-\ell\ge1$.
+
+If $i=0$, every $w\in R$ satisfies $2p_w\ge a+z+\ell+1$. With
+$\ell=1$, both upper bounds are at most $a+z+1$, below the required
+$a+z+2$. With $\ell=2$, the required bound is $a+z+3$. A short free
+path gives at most $a+z+2$, and a long one at most $a+z+3$.
+Thus the free path of every witness is long and equality holds in
+\eqref{eq:long} for each witness.
+
+Equality requires all $z$ vertices of $Z$ to occur as overlaps among
+the nonroot extra heads in the last $a$ positions of its free path.
+Neither root is such an overlap. Both are outside $Q$, because no
+assignment has a root as its image. Hence both belong to $R$. Choose
+a witness exposing one of the roots. Since it is both a path start
+and the free end, its path is a singleton. This contradicts $|H|>a$.
+\end{proof}
 
 
 \section{Intervals on the spare cycles}\label{sec:intervals}
-Apply Lemma~\ref{local} to $V=U$, using \eqref{eq:spares} and \eqref{eq:common}. Every vertex
-starts a legal system by opening its own cycle, so $A\cap Y$ is empty.
-For $v\in S$ let $l_v=|\N(v)\cap A|$, and let $m_v$ be the number
-of vertices of $U\mm A$ missed by $v$. By Section~\ref{sec:starts} and \eqref{eq:spares},
+Apply Lemma~\ref{local} to $V=U$, using \eqref{eq:spares} for its
+order and Claim~\ref{cl:common} for its degree hypothesis. Every vertex
+of $U$ starts a legal system on $U$ by opening its own cycle there.
+Part (a) therefore gives $A\cap Y=\varnothing$.
+
+For $v\in S$ put $e_v=|\N(v)\cap A|$, and write $\mu_v$ for the
+number of vertices of $U\mm A$ missed by $v$. The number of its
+outneighbors in $U$ is $e_v+u-|A|-\mu_v$. By Section~\ref{sec:starts}
+this is at least $d-b$. Thus, by \eqref{eq:spares},
 \[
-  l_v-m_v\ge d-b-u+|A|=|A|+a-d=:D.
+             e_v-\mu_v\ge d-b-u+|A|=|A|+a-d=:D .
 \]
-Equations \eqref{eq:return}, \eqref{eq:spares} and \eqref{eq:sizes} give
+Substituting $u=2d-a-b$ into $2|A|\ge u+1$ gives the first inequality
+below, with $a\ge b+2$ by \eqref{eq:return}. For the second, use
+$|S|=|Y|\ge d-a+2$ from \eqref{eq:sizes}. We obtain
 \begin{equation}\label{eq:surplus}
-D\ge(a-b+1)/2>1,\qquad |A|-|S|\le D-2.
+         D\ge (a-b+1)/2>1,\qquad |A|-|S|\le D-2.
 \end{equation}
 
-\step{The forced misses.}
-Fix $v\in S$ and a head $\alpha\in A$ of $v$. Put $\beta=\sigma(v)\in Y$.
-Cut the cycle cover just before $\alpha$ and $\beta$. If they are on
-different cycles the path from $\beta$ to $v$ is long and can be pinned,
-contrary to Lemma~\ref{local}. On the same cycle the path $[\alpha,v]$
-following the cycle inclusively has order at most $a$, for otherwise
-it can be pinned. For every $i\in S\cap[\alpha,v)$ we have
+\step{Which arcs must be missing?}
+Fix $v\in S$ and an outneighbor $\alpha\in A$ of $v$. Put
+$\beta=\sigma(v)\in Y$. These vertices are distinct since $A\cap Y$
+is empty. Cut the cycle cover on $U$ just before $\alpha$ and $\beta$,
+leaving the other cycles intact. If the cuts are on different cycles,
+the path from $\beta$ to $v$ is an opened long cycle, and its end
+sends to both roots. This is configuration (i) of Lemma~\ref{local}(b).
+Thus $\alpha$ and $\beta$ are on the same cycle. Denote by $[\alpha,v]$
+the interval that follows this cycle from $\alpha$ through $v$, including
+both ends. One of the two paths is exactly $[\alpha,v]$. It has order at
+most $a$, since otherwise it could again be pinned by (i).
+
+If $x\in S\cap[\alpha,v)$, its successor $\gamma=\sigma(x)$ belongs
+to $Y$ and follows it on the path $[\alpha,v]$. The pinned path starts
+at $\alpha$ and ends at $v$, which sends to both starts. An arc from
+$x$ to $\beta$ would therefore give configuration (ii). We have proved
 \begin{equation}\label{eq:miss}
-i\not\to\sigma(v).
+       x\not\to\sigma(v) \qquad (x\in S\cap[\alpha,v)).
 \end{equation}
-Indeed $\gamma=\sigma(i)\in Y$ is the next vertex of $[\alpha,v]$,
-so such an arc would give the second configuration in the lemma.
 
-For each $v\in S$ let $I_v=[\alpha_v,v]$ reach back to its farthest
-head in $A$ along the cycle. This is well defined since $l_v\ge D$.
-The interval contains all $l_v$ such heads. For $i\in S$ put
-$c_i=|\{v\in S:i\in I_v\}|$. Apart from $v=i$, each such interval
-forces a different miss of $i$ in $Y$ by \eqref{eq:miss}. Therefore
+Since $e_v\ge D>1$, the outneighbors of $v$ in $A$ form a nonempty
+set. They all lie on its cycle and each begins an interval of order at
+most $a$ ending at $v$. Let $B_v=[\alpha_v,v]$ be the longest of these
+nested intervals. It contains all $e_v$ such heads. For $x\in S$ let
+\[
+                  c_x=|\{v\in S:x\in B_v\}|.
+\]
+One of these intervals is $B_x$. For each of the other $c_x-1$
+intervals, \eqref{eq:miss} forces a different missing arc from $x$
+to $\sigma(v)\in Y$, since $\sigma$ is injective. As $Y\subseteq U\mm A$,
+we have $\mu_x\ge c_x-1$, hence
 \begin{equation}\label{eq:charge}
-|A\cap I_i|\ge l_i\ge D+c_i-1.
+               |A\cap B_x|\ge e_x\ge D+c_x-1.
 \end{equation}
-\step{Disjoint intervals on a line.}
-Fix a cycle with $s>0$ members of $S$ and $t$ members of $A$.
-Repeat it on a line and consider all interval copies ending in $N$
-consecutive laps. Select the interval with earliest end $i$, discard
-all remaining intervals containing $i$ including the selection, and
-repeat. Every interval left after a selection starts strictly after
-$i$. Thus the selected intervals are disjoint. Each selection discards
-at most $c_i\le s$ intervals, since each interval is strictly shorter than its host cycle and thus has at most one copy containing a given position.
-There are $Ns$ intervals, so at least $N$ selections. By \eqref{eq:charge} the
-selected intervals contain at least $Ns+N(D-1)$ copies of vertices
-of $A$. Indeed, summing $c_i$ over the selections counts at least all
-the discarded intervals, and each selection contributes a further $D-1$. They lie within the $N$ laps and at most one preceding lap.
-Thus $(N+1)t\ge N(s+D-1)$ for every positive integer $N$. Taking
-$N=t+1$ rules out $t\le s+D-2$, as all three quantities are integers.
 
-Summing over cycles, with $S\ne\varnothing$ by \eqref{eq:sizes}, gives
-$|A|-|S|\ge D-1$, contradicting \eqref{eq:surplus}. This completes the proof of Theorem~\ref{main}.\qed
+\step{Counting intervals over successive laps.}
+Fix a spare cycle of order $L$ with $s>0$ vertices of $S$ and $t$
+vertices of $A$. Label its vertices in cyclic order and repeat these
+labels on the integer line as $z_j$, with $z_{j+L}=z_j$ for every
+$j\in\mathbb Z$. For a positive integer $N$, take one interval for
+each $0\le j<NL$ whose label $z_j=v$ belongs to $S$, namely
+\[
+                         [\,j-|B_v|+1,\,j\,].
+\]
+There are $Ns$ intervals, each of length $|B_v|\le a<L$ when counted
+in integer positions. For an endpoint at position $j$ with label $x$,
+at most $c_x\le s$ of these intervals contain $j$. Indeed an interval
+$B_v$ has at most one copy containing a given position, and this is
+possible only when $x\in B_v$ on the cycle.
+
+Select the interval with the earliest remaining right endpoint $j$ and
+discard all remaining intervals containing $j$, including the selection.
+Each interval that survives starts to the right of $j$. Repeating the
+procedure therefore selects disjoint intervals. If a selection ends with
+label $x$, it discards at most $c_x$ intervals. At least $N$ selections
+are needed to discard all $Ns$, and the sum of their $c_x$ is at least
+$Ns$. By \eqref{eq:charge} each selection contains at least $c_x+D-1$
+positions labelled by vertices of $A$. Counting over the disjoint
+selections gives at least $Ns+N(D-1)$ such positions, since $D-1>0$.
+
+All selected positions lie between $-L$ and $NL-1$, within $N+1$ laps
+containing exactly $(N+1)t$ copies of vertices of $A$. Consequently
+\[
+                        (N+1)t\ge N(s+D-1).
+\]
+If $t\le s+D-2$, the right side is at least $N(t+1)$. Taking $N=t+1$
+would give $Nt+t\ge Nt+N>Nt+t$. Hence $t-s\ge D-1$ on each cycle
+meeting $S$. A cycle disjoint from $S$ contributes a nonnegative amount
+to $|A|-|S|$. At least one cycle meets $S$ by \eqref{eq:sizes}. Summing
+yields $|A|-|S|\ge D-1$, contradicting \eqref{eq:surplus} and completing
+the proof of Theorem~\ref{main}.\qed
 
 
 \section*{Acknowledgment}
 The author used OpenAI's \mbox{GPT-6 Astra} and \mbox{GPT-6.2 Astra}
 to help develop and check the argument and to prepare the manuscript.
+The author is responsible for the final manuscript.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{bai}
 Y. Bai and Y. Manoussakis, On the number of vertex-disjoint cycles in digraphs,
 \emph{SIAM J. Discrete Math.} \textbf{33} (2019), 2444--2451.
 \href{https://arxiv.org/abs/1805.02999}{arXiv:1805.02999}.
+
+\bibitem{bm}
+J. A. Bondy and U. S. R. Murty, \emph{Graph Theory},
+Graduate Texts in Mathematics \textbf{244}, Springer, 2008,
+Appendix~A, Problem~70, p.~589.
+\href{https://doi.org/10.1007/978-1-84628-970-5}{doi:10.1007/978-1-84628-970-5}.
 
 \bibitem{ck}
 Y. Cheng and P. Keevash, On the length of directed paths in digraphs,
@@ -485,9 +723,13 @@ B. Jackson, Long paths and cycles in oriented graphs,
 \href{https://doi.org/10.1002/jgt.3190050204}{doi:10.1002/jgt.3190050204}.
 
 \bibitem{lelarge}
-M. Lelarge, \emph{Mathematics as an experimental science},
-slides, 2026, section on directed paths and minimum outdegree.
-\url{https://www.di.ens.fr/~lelarge/maths_ai.pdf}.
+M. Lelarge, \emph{Mathematics as an experimental science}, Data Science
+Colloquium of the \'Ecole normale sup\'erieure, 29 October 2026.
+\href{https://www.di.ens.fr/~lelarge/maths_ai.pdf#page=45}{Slide~28}.
+
+\bibitem{rocq}
+LLM4Rocq, \emph{Directed-path cases $k=4,5,6,7$}, graph-theory-rocq
+project, 2026. \href{https://github.com/graph-theory-AI/graph-theory-rocq/blob/f76aabd6006e123be372321c41d5b6be6764f6da/digraph-theory/theories/applications/ck_path/README.md}{Rocq sources and certificates}.
 
 \bibitem{rxy}
 X. Ren, Y. Xue and A. Yang, An asymptotic form of Thomass\'e's directed
@@ -497,6 +739,6 @@ path conjecture, preprint (2026).
 \bibitem{thomasse}
 S. Thomass\'e, Problem 1, in B. Mohar (ed.), \emph{Graph Theory 2005 at
 Oberwolfach, Part 1}, January 2005.
-\url{https://www.sfu.ca/~mohar/Problems/P0501Oberwolfach1.html}.
+\href{https://www.sfu.ca/~mohar/Problems/P0501Oberwolfach1.html}{Oberwolfach problem record}.
 \end{thebibliography}
 \end{document}
