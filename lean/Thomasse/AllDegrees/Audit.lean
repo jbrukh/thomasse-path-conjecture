@@ -1,0 +1,71 @@
+import Thomasse.AllDegrees.Sharpness
+
+/-! Public statements and axiom dependencies for the all-degrees proof.
+The finite adjacency-matrix version uses only standard Lean types. -/
+open Thomasse.AllDegrees
+
+#check @thomasse
+#check @thomasseExact
+#check @finitePath
+#check sharpness
+#print axioms thomasse
+#print axioms thomasseExact
+#print axioms finitePath
+#print axioms sharpness
+#print axioms cyclicOriented
+#print axioms cyclicTournament
+#print axioms cyclicRow
+#check @throughSeven
+#check @throughFour
+#check @largePacking
+#check @criticalThreshold
+#print axioms EndFamily.mobileQualifies
+#print axioms EndFamily.release
+#print axioms EndFamily.imageInvariant
+#print axioms EndFamily.overlapOutside
+#print axioms extraHeadBound
+#print axioms largeSystem
+#print axioms cyclePartition
+#print axioms largePacking
+#print axioms criticalThreshold
+#print axioms reserveCycles
+#print axioms ReservedSupport.uniqueReserve
+#print axioms ReservedSupport.pathLower
+#print axioms ReservedSupport.noCover
+#print axioms ReservedSupport.referencePath
+#print axioms fixedPrefix
+#print axioms cutCycle
+#print axioms openSpare
+#print axioms detachSuffix
+#print axioms freeWindow
+#print axioms earlyOverlap
+#print axioms longPinStarts
+#print axioms shortPinStarts
+#print axioms extraSuffix
+#print axioms orientationRows
+#print axioms markedPath
+#print axioms buildReturn
+#print axioms ReturnData.entrySize
+#print axioms ReturnData.exitSize
+#print axioms ReturnData.commonHeads
+#print axioms ReturnData.predecessorDegree
+#print axioms singleStartImpossible
+#print axioms ReturnData.entriesMissExits
+#print axioms throughSeven
+#print axioms throughFour
+#print axioms prefixCount
+#print axioms spareCount
+#print axioms entryCount
+#print axioms forcedEquality
+#print axioms rootContradiction
+#print axioms lapBound
+#print axioms cyclicIntervals
+#print axioms Pinned.impossible
+#print axioms ReturnData.headsOnCycle
+#print axioms ReturnData.intervalRestrictions
+#print axioms ReturnData.rowSurplus
+#print axioms ReturnData.surplusBounds
+#print axioms ReturnData.boundaryAt
+#print axioms markLapBound
+#print axioms ReturnData.cycleBalance
+#print axioms sumCycles
