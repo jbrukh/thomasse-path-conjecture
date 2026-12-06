@@ -2,13 +2,15 @@ import Lean.Replay
 
 open Lean
 
-/-- Recheck every project module in the dependency closure of the theorem
-and its sharpness example. Replay each module against its own imports so
+/-- Recheck the project modules for the theorem, sharpness and the separate
+graph-statement check. Replay each module against its own imports so
 that private declarations have the same scope as in its original build. -/
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let project ← importModules #[{ module := `Thomasse.AllDegrees.Sharpness }] {}
-  for name in [`Thomasse.AllDegrees.finitePath, `Thomasse.AllDegrees.sharpness] do
+  let project ← importModules #[{ module := `Thomasse.AllDegrees.Sharpness },
+                               { module := `Thomasse.AllDegrees.GraphStatement }] {}
+  for name in [`Thomasse.AllDegrees.finitePath, `Thomasse.AllDegrees.sharpness,
+               `Thomasse.AllDegrees.GraphStatement.statement, `Thomasse.AllDegrees.GraphStatement.concrete] do
     unless project.contains name do throw (IO.userError s!"Missing declaration {name}")
   let mut checked := 0
   let mut modules := 0

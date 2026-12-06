@@ -1,4 +1,5 @@
 import Thomasse.AllDegrees.Sharpness
+import Thomasse.AllDegrees.GraphStatement
 
 /-! Public statements and axiom dependencies for the all-degrees proof.
 The finite adjacency-matrix version uses only standard Lean types. -/
@@ -8,10 +9,13 @@ open Thomasse.AllDegrees
 #check @thomasseExact
 #check @finitePath
 #check sharpness
+#check @GraphStatement.statement
 #print axioms thomasse
 #print axioms thomasseExact
 #print axioms finitePath
 #print axioms sharpness
+#print axioms GraphStatement.statement
+#print axioms GraphStatement.concrete
 #print axioms cyclicOriented
 #print axioms cyclicTournament
 #print axioms cyclicRow
