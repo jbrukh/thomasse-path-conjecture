@@ -1,0 +1,14 @@
+name = "thomasse_mathlib"
+defaultTargets = ["ThomasseMathlib"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.19.0"
+
+[[require]]
+name = "thomasse"
+path = "../lean"
+
+[[lean_lib]]
+name = "ThomasseMathlib"
