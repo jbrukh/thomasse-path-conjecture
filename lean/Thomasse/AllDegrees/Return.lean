@@ -68,12 +68,13 @@ private theorem firstHead {P : List V} (H : V → Prop)
     (P := fun n => ∃ v ∈ P, H v ∧ P.idxOf v = n) ⟨_,w,wp,hw,rfl⟩
   exact ⟨y,yp,hy,fun v hv ev => best _ ⟨v,hv,ev,rfl⟩⟩
 
-theorem buildReturn {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
-    (pos : 0 < d) (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a) (smallA : a+2 ≤ d)
+private theorem returnFromReference {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
+    (p : Packing E) (covers : ∀ x, x ∈ p.support ↔ x ∈ s.p.support)
+    (legal : p.GirthAtLeast (a+1)) (plen : d+2 ≤ p.path.vertices.length)
+    (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a) (smallA : a+2 ≤ d)
     (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
     Nonempty (ReturnData E T d a) := by
   classical
-  obtain ⟨p,covers,legal,plen⟩ := s.referencePath pos ori deg
   let W := s.p.support
   let k := W.length + a - 2*d
   have kMax : k ≤ a := by have h := s.cap; dsimp [k,W]; omega
@@ -239,5 +240,25 @@ theorem buildReturn {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
   · rw [Packing.support,List.length_append] at equalLength
     change P.length + c.val.spares.flatten.length = W.length at equalLength
     dsimp [b]; omega
+
+theorem buildReturn {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
+    (pos : 0 < d) (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a) (smallA : a+2 ≤ d)
+    (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
+    Nonempty (ReturnData E T d a) := by
+  classical
+  obtain ⟨p,covers,legal,plen⟩ := s.referencePath pos ori deg
+  exact returnFromReference s p covers legal plen ori deg a3 smallA cap
+
+/-- Sections 3–4. Use the reference path from Lemma 7 to fix the prefix
+and construct the return in Lemma 9. -/
+theorem counterexampleReturn {T : List V} {d : Nat} (pos : 0 < d) (ori : Oriented E)
+    (deg : MinOut E T d) (strong : Strong E T) (ceiling : ¬ Long E T (2*d)) :
+    ∃ a, 3 ≤ a ∧ a+2 ≤ d ∧
+      (∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) ∧
+      Nonempty (ReturnData E T d a) := by
+  obtain ⟨a,large,cap⟩ := selectThreshold ori deg ceiling
+  obtain ⟨s⟩ := reserveCycles large cap
+  obtain ⟨p,covers,legal,plen,lo,hi⟩ := s.referenceBounds pos ori deg strong ceiling
+  exact ⟨a,lo,hi,cap,returnFromReference s p covers legal plen ori deg lo hi cap⟩
 
 end Thomasse.AllDegrees

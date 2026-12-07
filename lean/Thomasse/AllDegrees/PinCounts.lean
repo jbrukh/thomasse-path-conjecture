@@ -71,48 +71,49 @@ theorem rootNotImage {v : V} (h : v = α ∨ v = β) : ¬ ref.Q v := by
   rintro ⟨x,_,edge⟩
   exact (((family E W a α β Y).image ref v).mp ⟨x,edge⟩).2 h
 
-theorem blankBound (nd : W.Nodup) :
-    (select W ref.Q).length + ref.blanksOnR ≤ (select W ref.R).length := by
+/-- The parameter used in the two-path count equals the exact number
+of undefined successors among the movable tails. -/
+theorem blankCount (nd : W.Nodup) :
+    (select W ref.Q).length + ref.blanksOnR = (select W ref.R).length := by
   classical
   let F := family E W a α β Y
-  let listR := select W ref.R
+  let blanks := select (select W ref.R) (fun x => ref.next x = none)
+  have count := F.countEnds ref ref (R := ref.R) (fun _ _ => rfl) W nd (by
+    intro x y arc
+    have e := ref.next_iff.mp arc
+    have tail := ref.edgeTails.mem_iff.mp (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
+      (List.mem_map.mpr ⟨(x,y),e,rfl⟩)))
+    exact ⟨(ref.covers _).mp tail,((F.image ref y).mp ⟨x,arc⟩).1⟩)
+  change (select W ref.Q).length + blanks.length = _ at count
+  let ends := if ref.R ref.K.last then [ref.K.last,ref.H.path.last] else [ref.H.path.last]
   have mobile := (F.mobileQualifies ref (fun _ => True) trivial).1
-  have freeR : ref.H.path.last ∈ listR := mem_select.mpr ⟨ref.free_mem,mobile⟩
-  have fBlank := (ref.blanks ref.free_mem).mpr (.inr rfl)
-  have pBlank := (ref.blanks ref.pin_mem).mpr (.inl rfl)
-  let usable := listR.erase ref.H.path.last
-  have pinNe : ref.K.last ≠ ref.H.path.last := by
+  change ref.R ref.H.path.last at mobile
+  have apart : ref.K.last ≠ ref.H.path.last := by
     intro eq
     apply ref.apart ref.K.last (by simp [Path.vertices])
     rw [eq]; exact ref.H.path_subset (by simp [Path.vertices])
-  have compare (L : List V) (keep : ∀ x ∈ listR, x ≠ ref.H.path.last → x ≠ ref.K.last → x ∈ L) :
-      (select W ref.Q).length ≤ L.length := by
-    have inc : select W ref.Q ⊆ L.filterMap ref.next := by
-      intro y hy
-      obtain ⟨u,ru,h⟩ := (mem_select.mp hy).2
-      change ref.next u = some y at h
-      have um : u ∈ W := (ref.covers u).mp (ref.edgeTails.mem_iff.mp
-        (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
-          (List.mem_map.mpr ⟨(u,y),ref.next_iff.mp h,rfl⟩))))
-      exact List.mem_filterMap.mpr ⟨u,keep u (mem_select.mpr ⟨um,ru⟩)
-        (fun eq => by rw [eq,fBlank] at h; contradiction)
-        (fun eq => by rw [eq,pBlank] at h; contradiction),h⟩
-    exact Nat.le_trans (cardLE (select_nodup nd _) inc) (List.length_filterMap_le ..)
-  have size : usable.length = listR.length - 1 := List.length_erase_of_mem freeR
-  have pos := List.length_pos_of_mem freeR
-  by_cases h : ref.R ref.K.last
-  · have pm : ref.K.last ∈ usable := (List.mem_erase_of_ne pinNe).mpr (mem_select.mpr ⟨ref.pin_mem,h⟩)
-    have bound := compare (usable.erase ref.K.last) (fun x xr xf xp =>
-      (List.mem_erase_of_ne xp).mpr ((List.mem_erase_of_ne xf).mpr xr))
-    rw [List.length_erase_of_mem pm] at bound
-    have length := List.length_pos_of_mem pm
-    have two : ref.blanksOnR = 2 := by simp [blanksOnR,h]
-    change _ + _ ≤ listR.length
-    omega
-  · have bound := compare usable (fun x xr xf _ => (List.mem_erase_of_ne xf).mpr xr)
-    have one : ref.blanksOnR = 1 := by simp [blanksOnR,h]
-    change _ + _ ≤ listR.length
-    omega
+  have distinct : ends.Nodup := by dsimp only [ends]; split <;> simp [apart]
+  have same (x) : x ∈ blanks ↔ x ∈ ends := by
+    change x ∈ select (select W ref.R) _ ↔ _
+    simp only [mem_select]
+    by_cases pin : ref.R ref.K.last
+    · simp only [ends,if_pos pin,List.mem_cons,List.not_mem_nil,or_false]
+      exact ⟨fun ⟨⟨xw,_⟩,h⟩ => (ref.blanks xw).mp h,fun e => by
+        rcases e with rfl|rfl
+        · exact ⟨⟨ref.pin_mem,pin⟩,(ref.blanks ref.pin_mem).mpr (.inl rfl)⟩
+        · exact ⟨⟨ref.free_mem,mobile⟩,(ref.blanks ref.free_mem).mpr (.inr rfl)⟩⟩
+    · simp only [ends,if_neg pin,List.mem_singleton]
+      exact ⟨fun ⟨⟨xw,rx⟩,h⟩ => ((ref.blanks xw).mp h).resolve_left (fun eq => pin (eq ▸ rx)),
+        fun eq => eq ▸ ⟨⟨ref.free_mem,mobile⟩,(ref.blanks ref.free_mem).mpr (.inr rfl)⟩⟩
+  have eq := Nat.le_antisymm (cardLE (select_nodup (select_nodup nd ref.R) _) (fun {x} h => (same x).mp h))
+    (cardLE distinct (fun {x} h => (same x).mpr h))
+  have size : ends.length = ref.blanksOnR := by dsimp [ends,blanksOnR]; split <;> rfl
+  rw [← size,← eq]
+  exact count
+
+theorem blankBound (nd : W.Nodup) :
+    (select W ref.Q).length + ref.blanksOnR ≤ (select W ref.R).length :=
+  Nat.le_of_eq (ref.blankCount nd)
 
 theorem fixedPin (one : ref.blanksOnR = 1) (free : ref.R p.H.path.last)
     (fixed : (family E W a α β Y).Agrees ref p ref.R) :

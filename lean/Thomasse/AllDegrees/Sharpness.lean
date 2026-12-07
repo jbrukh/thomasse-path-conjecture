@@ -48,6 +48,19 @@ theorem cyclicRow {d x : Nat} (xv : x < 2*d+1) :
         unfold clockwise
         split <;> omega
 
+/-- The concrete spanning path in the sharpness example visits the residues
+in order, starting at 0 and ending at 2d. -/
+theorem cyclicSpanningPath {d : Nat} (positive : 0 < d) :
+    Walk (cyclicArc d) 0 (List.range (2*d)) (2*d) ∧
+    (List.range (2*d) ++ [2*d]) = List.range (2*d+1) ∧ (List.range (2*d+1)).Nodup := by
+  have walk (i k : Nat) : Walk (cyclicArc d) i (List.range' i k) (i+k) := by
+    induction k generalizing i with
+    | zero => simpa using (Walk.stop i : Walk (cyclicArc d) i [] i)
+    | succ k ih =>
+      rw [List.range'_succ,show i+(k+1) = (i+1)+k by omega]
+      exact .step (Or.inl ⟨by omega,by omega⟩) (ih (i+1))
+  exact ⟨by simpa [List.range_eq_range'] using walk 0 (2*d),List.range_succ.symm,List.nodup_range⟩
+
 /-- For every degree there is an oriented graph of that minimum
 outdegree on which the conclusion cannot be increased by one arc. -/
 theorem sharpness (d : Nat) : ∃ (E : Nat → Nat → Prop) (T : List Nat),

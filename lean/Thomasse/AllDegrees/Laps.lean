@@ -57,7 +57,7 @@ theorem cyclicNextAtLap {C : List V} (x₀ : V) (marks : List Nat) (i : Nat) :
   unfold cyc
   rw [Nat.add_mul_mod_self_left,Nat.add_mod_right]
 
-/-- The potential argument indexed by physical marks. The coverage
+/-- Alternative potential proof of the interval bound, indexed by physical marks. The coverage
 hypothesis bounds a run of consecutive marked ends by distinct missing
 arcs of the first one. Separation bounds the heads of the next mark by
 the increase in the cumulative count. -/

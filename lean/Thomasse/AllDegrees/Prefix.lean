@@ -90,12 +90,12 @@ theorem ReservedSupport.noCover {T : List V} {d a : Nat} (s : ReservedSupport E 
   have small := s.cap
   omega
 
-/-- The longest free path of a legal system on the confined support
-has all its heads on that path. It has order at least d+2. -/
-theorem ReservedSupport.referencePath {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
+/-- The end of a longest path on the confined support closes a cycle
+of order at least d+2 inside that path. -/
+private theorem ReservedSupport.referenceCycle {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
     (pos : 0 < d) (ori : Oriented E) (deg : MinOut E T d) :
     ∃ p : Packing E, (∀ x, x ∈ p.support ↔ x ∈ s.p.support) ∧ p.GirthAtLeast (a+1) ∧
-      d+2 ≤ p.path.vertices.length := by
+      ∃ D, Cycle E D ∧ D ⊆ p.path.vertices ∧ d+2 ≤ D.length := by
   let ok := fun p : Packing E => (∀ x, x ∈ p.support ↔ x ∈ s.p.support) ∧ p.GirthAtLeast (a+1)
   let sizes := fun k => ∃ p, ok p ∧ p.path.vertices.length = k
   have bound (p : Packing E) (good : ok p) : p.path.vertices.length ≤ s.p.support.length :=
@@ -118,6 +118,33 @@ theorem ReservedSupport.referencePath {T : List V} {d a : Nat} (s : ReservedSupp
     omega
   obtain ⟨C,cy,sub,size⟩ := trappedOriented E ori pos deg p.path.walk p.path.simple
     (fun x h => s.sub ((okp.1 x).mp (p.path_subset h))) trapped
-  exact ⟨p,okp.1,okp.2,Nat.le_trans size (cardLE cy.1 sub)⟩
+  exact ⟨p,okp.1,okp.2,C,cy,sub,size⟩
+
+theorem ReservedSupport.referencePath {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
+    (pos : 0 < d) (ori : Oriented E) (deg : MinOut E T d) :
+    ∃ p : Packing E, (∀ x, x ∈ p.support ↔ x ∈ s.p.support) ∧ p.GirthAtLeast (a+1) ∧
+      d+2 ≤ p.path.vertices.length := by
+  obtain ⟨p,same,legal,_,cy,inside,size⟩ := s.referenceCycle pos ori deg
+  exact ⟨p,same,legal,Nat.le_trans size (cardLE cy.1 inside)⟩
+
+/-- Lemma 7. Join the cycle closed by the reference path to any reserved
+order-a cycle. The path ceiling gives the threshold bound on that same support. -/
+theorem ReservedSupport.referenceBounds {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
+    (pos : 0 < d) (ori : Oriented E) (deg : MinOut E T d) (strong : Strong E T)
+    (ceiling : ¬ Long E T (2*d)) :
+    ∃ p : Packing E, (∀ x, x ∈ p.support ↔ x ∈ s.p.support) ∧ p.GirthAtLeast (a+1) ∧
+      d+2 ≤ p.path.vertices.length ∧ 3 ≤ a ∧ a+2 ≤ d := by
+  obtain ⟨p,same,legal,D,dc,ds,dsize⟩ := s.referenceCycle pos ori deg
+  obtain ⟨C,rest,eq⟩ := List.exists_cons_of_ne_nil s.nonempty
+  have hc : C ∈ s.F := by simp [eq]
+  have inF : C ⊆ s.F.flatten := fun _ h => List.mem_flatten.mpr ⟨C,hc,h⟩
+  obtain ⟨cc,clen⟩ := s.cycles C hc
+  have inW : D ⊆ s.p.support := fun x h => (same x).mp (p.path_subset (ds h))
+  have out : Outside T C D := ⟨fun _ h => s.sub (inW h),fun x hx ci => s.avoids x (inW hx) (inF ci)⟩
+  have joined := twoCyclePath strong cc (fun _ h => s.internal (inF h)) dc out
+  have short : D.length + C.length - 1 < 2*d :=
+    Nat.lt_of_not_ge (fun le => ceiling (mono E (fun _ h => h) le joined))
+  have lower := cycleLength ori cc
+  exact ⟨p,same,legal,Nat.le_trans dsize (cardLE dc.1 ds),by omega,by omega⟩
 
 end Thomasse.AllDegrees

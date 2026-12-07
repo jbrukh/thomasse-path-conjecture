@@ -23,33 +23,41 @@ theorem unionBound (A B U : List V) (na : A.Nodup) (nb : B.Nodup) (au : A ⊆ U)
 /-- Earlier positions of consecutive marked pairs in an arbitrary simple list of marks. -/
 noncomputable def overlaps (X : List Nat) := select X (fun i => i+1 ∈ X)
 
-private theorem pred_count (X U : List Nat) (nd : X.Nodup) (pos : ∀ j ∈ X, 0 < j)
-    (inside : ∀ j ∈ X, j ∈ U ∧ j-1 ∈ U) :
-    2*X.length ≤ U.length + (overlaps X).length := by
-  let B := X.map (fun j => j-1)
-  have nb : B.Nodup := List.pairwise_map.mpr (nd.imp_of_mem (by
+/-- The union of X and its predecessor positions, listing positions in X
+only when they do not already occur among the predecessors. -/
+noncomputable def predecessorUnion (X : List Nat) :=
+  select X (fun j => j+1 ∉ X) ++ X.map (fun j => j-1)
+
+/-- Lemma 4. The union has no repetitions and its cardinality plus the
+overlap cardinality is exactly twice the number of selected positions. -/
+theorem positionIdentity (X : List Nat) (nd : X.Nodup) (pos : ∀ j ∈ X, 0 < j) :
+    (predecessorUnion X).Nodup ∧ 2*X.length = (predecessorUnion X).length + (overlaps X).length := by
+  have distinct : (X.map (fun j => j-1)).Nodup := List.pairwise_map.mpr (nd.imp_of_mem (by
     intro x y hx hy ne eq
     have := pos x hx
     have := pos y hy
     exact ne (by omega)))
-  have belongs (x) : x ∈ B ↔ x+1 ∈ X := by
-    constructor
-    · intro h
-      obtain ⟨y,hy,eq⟩ := List.mem_map.mp h
-      have := pos y hy
-      have same : x+1 = y := by omega
-      exact same ▸ hy
-    · intro h
-      exact List.mem_map.mpr ⟨x+1,h,by simp⟩
-  have inter : select X (fun x => x ∈ B) = overlaps X := by
-    have eq : (fun x => x ∈ B) = (fun x => x+1 ∈ X) := funext fun x => propext (belongs x)
-    rw [eq]; rfl
-  have count := unionBound X B U nd nb (fun {j} h => (inside j h).1) (by
-    intro x h
-    obtain ⟨j,hj,rfl⟩ := List.mem_map.mp h
-    exact (inside j hj).2)
-  rw [inter] at count
-  simp only [B,List.length_map] at count
+  constructor
+  · apply List.pairwise_append.mpr
+    refine ⟨select_nodup nd _,distinct,?_⟩
+    rintro x hx _ hy rfl
+    obtain ⟨j,hj,eq⟩ := List.mem_map.mp hy
+    have positive := pos j hj
+    exact (mem_select.mp hx).2 ((show x+1 = j by omega) ▸ hj)
+  · have split := select_split X (fun j => j+1 ∈ X)
+    simp only [predecessorUnion,overlaps,List.length_append,List.length_map]
+    omega
+
+private theorem pred_count (X U : List Nat) (nd : X.Nodup) (pos : ∀ j ∈ X, 0 < j)
+    (inside : ∀ j ∈ X, j ∈ U ∧ j-1 ∈ U) :
+    2*X.length ≤ U.length + (overlaps X).length := by
+  obtain ⟨distinct,eq⟩ := positionIdentity X nd pos
+  have cap := cardLE distinct (B := U) (by
+    intro j hj
+    rcases List.mem_append.mp hj with direct | pred
+    · exact (inside j (mem_select.mp direct).1).1
+    · obtain ⟨k,hk,rfl⟩ := List.mem_map.mp pred
+      exact (inside k hk).2)
   omega
 
 /-- Doubling the number of extras in the last a positions of a free path.

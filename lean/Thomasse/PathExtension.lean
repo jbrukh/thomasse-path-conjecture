@@ -225,7 +225,7 @@ theorem linkCycles {T C D : List V} {a b : V} {W : List V}
       · exact (show t = z by simpa using h) ▸ hit
 
 /-- A simple path whose last vertex has no out-neighbour off the path contains a
-cycle with at least `d + 1` vertices. -/
+cycle with at least `d + 2` vertices. -/
 theorem trappedOriented (ori : Oriented E) {T L : List V} {d : Nat} {x y : V}
     (pos : 0 < d) (dt : MinOut E T d) (w : Walk E x L y)
     (nd : (L ++ [y]).Nodup) (s : (L ++ [y]) ⊆ T)

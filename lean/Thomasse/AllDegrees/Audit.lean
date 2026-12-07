@@ -1,5 +1,6 @@
 import Thomasse.AllDegrees.Sharpness
 import Thomasse.AllDegrees.GraphStatement
+import Thomasse.AllDegrees.Extremal
 
 /-! Public statements and axiom dependencies for the all-degrees proof.
 The finite adjacency-matrix version uses only standard Lean types. -/
@@ -18,12 +19,14 @@ open Thomasse.AllDegrees
 #print axioms GraphStatement.concrete
 #print axioms cyclicOriented
 #print axioms cyclicTournament
+#print axioms cyclicSpanningPath
 #print axioms cyclicRow
 #check @throughSeven
 #check @throughFour
 #check @largePacking
 #check @criticalThreshold
 #print axioms EndFamily.mobileQualifies
+#print axioms EndFamily.countEnds
 #print axioms EndFamily.release
 #print axioms EndFamily.imageInvariant
 #print axioms EndFamily.overlapOutside
@@ -31,6 +34,9 @@ open Thomasse.AllDegrees
 #print axioms largeSystem
 #print axioms cyclePartition
 #print axioms largePacking
+#print axioms selectThreshold
+#print axioms ReservedSupport.referenceBounds
+#print axioms counterexampleReturn
 #print axioms criticalThreshold
 #print axioms reserveCycles
 #print axioms ReservedSupport.uniqueReserve
@@ -41,6 +47,7 @@ open Thomasse.AllDegrees
 #print axioms cutCycle
 #print axioms openSpare
 #print axioms detachSuffix
+#print axioms positionIdentity
 #print axioms freeWindow
 #print axioms earlyOverlap
 #print axioms longPinStarts
@@ -64,12 +71,18 @@ open Thomasse.AllDegrees
 #print axioms rootContradiction
 #print axioms lapBound
 #print axioms cyclicIntervals
+#print axioms allOverlaps
+#print axioms singleWitnessBounds
+#print axioms Pinned.blankCount
+#print axioms Pinned.witnessCounts
 #print axioms Pinned.impossible
 #print axioms ReturnData.headsOnCycle
 #print axioms ReturnData.intervalRestrictions
 #print axioms ReturnData.rowSurplus
 #print axioms ReturnData.surplusBounds
 #print axioms ReturnData.boundaryAt
+#print axioms greedyIntervalBound
+#print axioms countCycleIntervals
 #print axioms markLapBound
 #print axioms ReturnData.cycleBalance
 #print axioms sumCycles

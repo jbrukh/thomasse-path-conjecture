@@ -80,9 +80,7 @@ theorem throughSeven (ori : Oriented E) {T : List V} {d : Nat}
     intro no
     obtain ⟨S,sub,strong,degree⟩ := sink E deg
     have fail : ¬ Long E S (2*d) := fun p => no (mono E sub (Nat.le_refl _) p)
-    obtain ⟨a,lo,hi,large,cap⟩ := criticalThreshold pos ori degree strong fail
-    obtain ⟨s⟩ := reserveCycles large cap
-    obtain ⟨r⟩ := buildReturn s pos ori degree lo hi cap
+    obtain ⟨a,lo,hi,cap,⟨r⟩⟩ := counterexampleReturn pos ori degree strong fail
     have a6 := r.thresholdSix ori degree strong lo (fun e ep ed X xd => ih e ed ep (by omega) xd) cap
     omega
 

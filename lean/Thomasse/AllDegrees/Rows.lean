@@ -61,29 +61,17 @@ theorem oneBlank {W : List V} (nd : W.Nodup) {root : V} {a : Nat}
     (ref : OnSupport E W root a) (R : V → Prop) (endR : R ref.val.path.last) :
     (select W ((legalEnds E W root a).InImage ref R)).length + 1 ≤
       (select W R).length := by
-  classical
-  let covered := select W R
+  let F := legalEnds E W root a
+  have count := F.countEnds ref ref (R := R) (fun _ _ => rfl) W nd (by
+    intro x y arc
+    have e := ref.val.next_iff.mp arc
+    have tail := ref.val.edgeTails.mem_iff.mp (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨(x,y),e,rfl⟩))
+    exact ⟨(ref.property.2.1 _).mp tail,((F.image ref y).mp ⟨x,arc⟩).1⟩)
   have endW : ref.val.path.last ∈ W := (ref.property.2.1 _).mp (ref.val.path_subset (by simp [Path.vertices]))
-  have member : ref.val.path.last ∈ covered := mem_select.mpr ⟨endW,endR⟩
-  let usable := covered.erase ref.val.path.last
-  have inc : select W ((legalEnds E W root a).InImage ref R) ⊆ usable.filterMap ref.val.next := by
-    intro y hy
-    obtain ⟨v,mob,assigned⟩ := (mem_select.mp hy).2
-    have edge := ref.val.next_iff.mp assigned
-    have source := ref.val.edgeTails.mem_iff.mp (List.mem_cons_of_mem _
-      (List.mem_map.mpr ⟨(v,y),edge,rfl⟩))
-    have vm : v ∈ covered := mem_select.mpr ⟨(ref.property.2.1 _).mp source,mob⟩
-    have ne : v ≠ ref.val.path.last := by
-      intro ve
-      change ref.val.next v = some y at assigned
-      rw [ve,ref.val.endBlank] at assigned
-      contradiction
-    exact List.mem_filterMap.mpr ⟨v,(List.mem_erase_of_ne ne).mpr vm,assigned⟩
-  have sz := cardLE (select_nodup nd _) inc
-  have lim := List.length_filterMap_le ref.val.next usable
-  have len : usable.length = covered.length - 1 := List.length_erase_of_mem member
-  have pos := List.length_pos_of_mem member
-  change _ + 1 ≤ covered.length
+  have endIn : ref.val.path.last ∈ select (select W R) (fun x => F.next ref x = none) :=
+    mem_select.mpr ⟨mem_select.mpr ⟨endW,endR⟩,ref.val.endBlank⟩
+  have pos := List.length_pos_of_mem endIn
+  change (select W (F.InImage ref R)).length + 1 ≤ (select W R).length
   omega
 
 end Thomasse.AllDegrees

@@ -1,14 +1,12 @@
 import Std
 
 /-!
-Arithmetic checks and an alternative proof of the interval argument.
-All hypotheses here are explicit. The graph-theoretic construction of
-the sets, the paths and their properties is described in the all-degrees manuscript.
-This file uses Lean's standard library only.
+Arithmetic estimates and a potential proof of the interval inequality.
+The proof of Lemma 15 used by the main theorem is in GreedyIntervals.
 -/
 namespace Thomasse.AllDegrees
 
--- Sections 1 and 3. After the doubled counts for the chosen row,
+-- Lemma 9. After the doubled counts for the chosen row,
 -- some overlap must be among the first k-1 vertices.
 theorem prefixCount (d m a z k p base hits : Int)
     (hk : k = m + a - 2*d)
@@ -23,14 +21,14 @@ theorem spareCount (d m a k b q f u : Int)
     (hf : f = k+b-q+1) (hu : u = m-(k+b)) :
     b+2 ≤ f ∧ u = 2*d-a-b ∧ u ≤ 2*d-a-1 ∧ u+a+f > 2*d := by omega
 
--- Sections 4 and 6. pathT is the order supplied by induction in T.
+-- Lemma 11 and the surplus bound in Section 7. pathT is the order supplied by induction in T.
 theorem entryCount (d a b f u A S pathT D : Int)
     (uf : u = 2*d-a-b) (low : b+2 ≤ f) (high : f ≤ a)
     (inductionT : 2*(d-A)+1 ≤ pathT) (spares : pathT + u ≤ 2*d)
     (heads : d-f+2 ≤ S) (defD : D = d-b-u+A) :
     2*A ≥ u+1 ∧ D = A+a-d ∧ D > 1 ∧ A-S ≤ D-2 := by omega
 
--- In Section 5 choose a row at least as large as the average when
+-- In Lemma 13 choose a row at least as large as the average when
 -- I is nonempty (e=1), and any specified row otherwise (e=0).
 -- For a long free path, overlaps count the nonroot extras only.
 theorem forcedEquality (d n a z l e p extras overlaps : Int)
@@ -75,7 +73,7 @@ private theorem maxLap (P : Nat → Int) (s : Nat) (hs : 0 < s) :
           omega
 
 /-!
-Alternative to the repeated greedy selection on page 8.
+Alternative to the repeated greedy selection in Lemma 15.
 Index the marked ends in S along the repeated cycle by natural numbers.
 There are s per lap. B(i) counts A up to and including end i relative
 to a fixed origin. It gains t each lap. Let f(i) be the first later
@@ -161,8 +159,8 @@ Full interval inequality for arbitrary periodic integer intervals (L i,E i].
 The ends increase and repeat with s marks per lap of length n.
 An interval is nonempty and shorter than a lap. B is any nondecreasing
 cumulative count on positions with increment t per lap. In the manuscript
-B counts the members of A, and D is the surplus in (10).
-The support term in (12) is exactly the difference B(E i)-B(L i).
+B counts the members of A, and D is the surplus from the outdegree count.
+The number of A positions in the interval is exactly the difference B(E i)-B(L i).
 The other term is computed by coverCount over the next s intervals,
 one representative of each residue. No earlier interval can contain
 the current end, and the next copy of the interval is already past it.

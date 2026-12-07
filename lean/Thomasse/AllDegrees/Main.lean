@@ -34,9 +34,7 @@ theorem thomasse (ori : Oriented E) {T : List V} {d : Nat} (positive : 0 < d)
     intro no
     obtain ⟨S,sub,strong,degree⟩ := sink E deg
     have fail : ¬ Long E S (2*d) := fun p => no (mono E sub (Nat.le_refl _) p)
-    obtain ⟨a,lo,hi,large,cap⟩ := criticalThreshold positive ori degree strong fail
-    obtain ⟨s⟩ := reserveCycles large cap
-    obtain ⟨r⟩ := buildReturn s positive ori degree lo hi cap
+    obtain ⟨a,lo,_,cap,⟨r⟩⟩ := counterexampleReturn positive ori degree strong fail
     obtain ⟨surp,upper⟩ := r.surplusBounds ori degree strong (fun e ep ed X xd => ih e ed ep xd) cap
     have sum := (sumCycles r.chosen.spares (fun x => x ∈ r.exits) (fun x => x ∈ r.entries)
       r.surplus surp (fun C hc => r.cycleBalance ori degree lo surp cap (C := C) hc)).2

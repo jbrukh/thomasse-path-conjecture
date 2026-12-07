@@ -91,6 +91,37 @@ theorem select_split (W : List V) (P : V → Prop) :
     (select W P).length + (select W (fun x => ¬ P x)).length = W.length := by
   classical simpa [select] using partitionSize (fun x => decide (P x)) W
 
+/-- Lemma 2. In any agreeing configuration, the ends in R are exactly
+the tails left over after counting the distinct images in Q. -/
+theorem EndFamily.countEnds (F : EndFamily V C) (ref c : C) {R : V → Prop}
+    (fixed : F.Agrees ref c R) (W : List V) (nd : W.Nodup)
+    (inside : ∀ x y, F.next c x = some y → x ∈ W ∧ y ∈ W) :
+    (select W (F.InImage ref R)).length +
+      (select (select W R) (fun x => F.next c x = none)).length = (select W R).length := by
+  classical
+  let tails := select W R
+  let heads := tails.filterMap (F.next c)
+  have distinct : heads.Nodup := (select_nodup nd R).filterMap (F.next c) (by
+    intro x z ne y xy y' zy eq
+    subst y'
+    exact ne (F.unique c x z y xy zy))
+  have same (y) : y ∈ heads ↔ y ∈ select W (F.InImage ref R) := by
+    constructor
+    · intro h
+      obtain ⟨x,hx,arc⟩ := List.mem_filterMap.mp h
+      exact mem_select.mpr ⟨(inside x y arc).2,(F.imageInvariant ref fixed y).mp
+        ⟨x,(mem_select.mp hx).2,arc⟩⟩
+    · intro h
+      obtain ⟨x,hx,arc⟩ := (F.imageInvariant ref fixed y).mpr (mem_select.mp h).2
+      exact List.mem_filterMap.mpr ⟨x,mem_select.mpr ⟨(inside x y arc).1,hx⟩,arc⟩
+  have count := Nat.le_antisymm (cardLE distinct (fun {y} h => (same y).mp h))
+    (cardLE (select_nodup nd _) (fun {y} h => (same y).mpr h))
+  rw [← count]
+  change (tails.filterMap (F.next c)).length + (select tails (fun x => F.next c x = none)).length = tails.length
+  induction tails with
+  | nil => simp [select]
+  | cons x xs ih => cases h : F.next c x <;> simp [select,h] at ih ⊢ <;> omega
+
 /-- Every nonempty induced oriented graph has a vertex with internal
 outdegree strictly below half its order. -/
 theorem sparseRow {E : V → V → Prop} (ori : Oriented E) {I : List V}

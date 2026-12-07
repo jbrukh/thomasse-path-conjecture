@@ -4,16 +4,16 @@ namespace Thomasse.AllDegrees.Pinned
 universe u
 variable {V : Type u} {E : V → V → Prop} {W : List V} {a : Nat} {α β : V} {Y : V → Prop}
 
-/-- The complete short- and long-window estimates for an actual two-path
-witness. If the first root is immobile, the long-window estimate saves
-one extra unit because that root cannot contribute an overlap. -/
-theorem witnessBounds (ref p : Pinned E W a α β Y) (nd : W.Nodup) (ori : Oriented E)
+/-- Lemma 12 for two paths, including its equality condition for every
+vertex in Z. The bounds count the nonstart heads on each path. -/
+theorem witnessCounts (ref p : Pinned E W a α β Y) (nd : W.Nodup) (ori : Oriented E)
     (a3 : 3 ≤ a) (free : ref.R p.H.path.last)
     (fixed : (family E W a α β Y).Agrees ref p ref.R) :
     let count := 2*(ref.extra p.H.path.last).length
     (p.H.path.vertices.length ≤ a → count ≤ a+ref.blanksOnR+ref.Z.length) ∧
     (a < p.H.path.vertices.length → count ≤ a-1+ref.Z.length+2*ref.blanksOnR ∧
-      (¬ ref.R α → count+1 ≤ a-1+ref.Z.length+2*ref.blanksOnR)) := by
+      (count = a-1+ref.Z.length+2*ref.blanksOnR → ∀ x ∈ ref.Z,
+        p.H.path.nonstartOverlap (ref.extra p.H.path.last) x)) := by
   classical
   dsimp only
   let h := p.H.path
@@ -147,23 +147,44 @@ theorem witnessBounds (ref p : Pinned E W a α β Y) (nd : W.Nodup) (ori : Orien
     have nroots : roots.length ≤ ref.blanksOnR := ref.rootHeadCount p long free fixed
     change 2*(ref.extra w).length ≤ _ ∧ _
     refine ⟨by omega,?_⟩
-    intro rootOff
-    have ax : α ∈ W := by
-      rcases p.roots with ⟨u,_⟩|⟨_,v⟩
-      · exact u ▸ wk _ (walkFirst k.walk)
-      · exact v ▸ wh _ (walkFirst h.walk)
-    have rootZ : α ∈ ref.Z := mem_select.mpr ⟨ax,rootOff,ref.rootNotImage (Or.inl rfl)⟩
-    have cap := chargeOverlaps h H (ref.Z.erase α) (select_nodup h.simple _) subH (by
-      intro x hx y hy pair
-      have nh := (mem_select.mp hx).2.2.2.resolve_right (Nat.not_le_of_lt long)
-      have nk : x ≠ k.first := fun e => disj (subH hx) (e ▸ walkFirst k.walk)
-      have ne : x ≠ α := fun e => noRoot nh nk (.inl e)
-      exact (List.mem_erase_of_ne ne).mpr (hInside hx hy pair))
-    change oh ≤ (ref.Z.erase α).length at cap
-    rw [List.length_erase_of_mem rootZ] at cap
-    have positive := List.length_pos_of_mem rootZ
-    change 2*(ref.extra w).length+1 ≤ _
-    omega
+    intro eq x hx
+    change 2*(ref.extra w).length = _ at eq
+    have tight : ref.Z.length ≤ oh := by omega
+    obtain ⟨xm,y,ym,arc⟩ := allOverlaps h H ref.Z (select_nodup h.simple _) subH
+      (fun _ mx _ my arc => hInside mx my arc) tight x hx
+    have marks (z) (hz : z ∈ H) : z ≠ h.first ∧ z ∈ ref.extra w := by
+      obtain ⟨onH,hit,nq,cond⟩ := mem_select.mp hz
+      exact ⟨cond.resolve_right (Nat.not_le_of_lt long),mem_select.mpr ⟨wh z onH,hit,nq⟩⟩
+    exact ⟨(marks x xm).1,(marks x xm).2,y,(marks y ym).2,(marks y ym).1,arc⟩
+
+/-- The complete short- and long-window estimates for an actual two-path
+witness. If the first root is immobile, the long-window estimate saves
+one extra unit because that root cannot contribute an overlap. -/
+theorem witnessBounds (ref p : Pinned E W a α β Y) (nd : W.Nodup) (ori : Oriented E)
+    (a3 : 3 ≤ a) (free : ref.R p.H.path.last)
+    (fixed : (family E W a α β Y).Agrees ref p ref.R) :
+    let count := 2*(ref.extra p.H.path.last).length
+    (p.H.path.vertices.length ≤ a → count ≤ a+ref.blanksOnR+ref.Z.length) ∧
+    (a < p.H.path.vertices.length → count ≤ a-1+ref.Z.length+2*ref.blanksOnR ∧
+      (¬ ref.R α → count+1 ≤ a-1+ref.Z.length+2*ref.blanksOnR)) := by
+  obtain ⟨short,long⟩ := ref.witnessCounts p nd ori a3 free fixed
+  refine ⟨short,fun wide => ?_⟩
+  obtain ⟨upper,equality⟩ := long wide
+  refine ⟨upper,fun off => ?_⟩
+  have ax : α ∈ W := by
+    rcases p.roots with ⟨u,_⟩|⟨_,v⟩
+    · exact u ▸ (p.covers _).mp (List.mem_append_left _ (walkFirst p.K.walk))
+    · exact v ▸ (p.covers _).mp (List.mem_append_right _ (p.H.path_subset (walkFirst p.H.path.walk)))
+  have rootZ : α ∈ ref.Z := mem_select.mpr ⟨ax,off,ref.rootNotImage (Or.inl rfl)⟩
+  apply Nat.lt_of_le_of_ne upper
+  intro eq
+  obtain ⟨notStart,_,y,_,_,edge⟩ := equality eq α rootZ
+  rcases p.roots with ⟨pin,_⟩|⟨_,root⟩
+  · have tail := p.H.edgeTails.mem_iff.mp (List.mem_cons_of_mem _
+      (List.mem_map.mpr ⟨(α,y),List.mem_append_left _ edge,rfl⟩))
+    have onPin : α ∈ p.K.vertices := (congrArg (fun x => x ∈ p.K.vertices) pin).mp (walkFirst p.K.walk)
+    exact p.apart α onPin tail
+  · exact notStart root.symm
 
 /-- The two-path exclusion, with both the long pin and the short pin
 alternatives and the extremal equality case. -/

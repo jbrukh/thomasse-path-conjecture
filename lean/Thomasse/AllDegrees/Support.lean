@@ -1,4 +1,4 @@
-import Thomasse.AllDegrees.Extremal
+import Thomasse.AllDegrees.PackingBounds
 
 namespace Thomasse.AllDegrees
 universe u
