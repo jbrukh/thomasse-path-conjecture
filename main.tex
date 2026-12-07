@@ -138,37 +138,49 @@ and the integer $D=|A|+a-d$ in the interval count.\\
 \end{tabular}
 \end{table}
 
-\section{Endpoints with fixed successor assignments}\label{sec:ends}
-Fix an oriented graph on a set $V$ of $n$ vertices. A configuration
-covers $V$ by one or two paths and any number of cycles, all
-vertex-disjoint. Each vertex is assigned its successor on its path or
-cycle, with a blank at each path end. Thus each vertex other than a
-path start occurs exactly once as an assigned successor. Designate one
-path end as \emph{free}. To \emph{expose} a vertex means to make it the
-free end of a configuration in the family under consideration.
+\section{Moving the endpoint}\label{sec:ends}
+Fix an oriented graph on a set $V$ of $n$ vertices. A \emph{configuration}
+covers $V$ by vertex-disjoint directed paths and cycles, with exactly
+one or two paths. Designate one path end as the \emph{free end}.
 
-Fix a nonempty family with the same path starts and a reference
-configuration with assignment $\pi$. Specify which vertices are eligible
-to be exposed, including the reference free end. A set $B$ of eligible
-vertices \emph{qualifies} if it contains the reference free end and,
-for each $w\in B$, some member of the family exposes $w$ and agrees
-with $\pi$ outside $B$. Agreement includes the positions of blanks.
+The \emph{successor assignment} of a configuration $C$ is the map
+$\pi_C:V\to\mathcal P(V)$ given by
+\[
+ \pi_C(v)=
+ \begin{cases}
+   \{u\}       & \text{if $u$ follows $v$ on its path or cycle},\\
+   \varnothing & \text{if $v$ is a path end}.
+ \end{cases}
+\]
+Thus $|\pi_C(v)|\le 1$. For example, along a path $x\to y\to z$ the
+successor sets are $\{y\},\{z\},\varnothing$, in order. Across the whole
+configuration, every vertex other than a path start occurs exactly once
+in the successor sets, and no path start occurs.
+
+Fix a family of configurations with the same set of path starts. Choose
+a reference configuration with successor assignment $\pi$ and free end
+$h$. Let $E\subseteq V$ be the set of permitted free ends, with $h\in E$.
+
+The \emph{movable endpoints} form the largest set $R$ with
+$h\in R\subseteq E$ such that every $w\in R$ can be made the free end
+of a configuration in the family by changing successors only at vertices
+of $R$. The reference configuration gives this property for $\{h\}$.
+The property passes to nonempty unions because changes confined to one
+of the sets are confined to their union. For each $w\in R$, choose any
+such configuration $C_w$. Thus $\pi_{C_w}(v)=\pi(v)$ for every $v\notin R$.
 
 \begin{lem}[Endpoint assignments]\label{endpoints}
-Let $R$ be the union of the qualifying sets.
+Write $Q=\bigcup_{v\in R}\pi(v)$ for the set of successors of $R$ in
+the reference configuration.
 \begin{enumerate}
 \renewcommand{\theenumi}{\alph{enumi}}
 \renewcommand{\labelenumi}{\textup{(\theenumi)}}
-\item\label{part:expose}
-Every nonempty union of qualifying sets qualifies, so $R$ is the
-largest qualifying set. Call a member exposing $w\in R$
-and agreeing with $\pi$ outside $R$ a \emph{witness} for $w$.
-No member can expose an eligible $v\notin R$ while agreeing with $\pi$
-outside $R\cup\{v\}$.
+\item\label{part:movable}
+If a configuration in the family has free end $v\in E$ and agrees with
+$\pi$ outside $R\cup\{v\}$, then $v\in R$.
 \item\label{part:images}
-Let $Q$ be the set of nonblank images of $R$ under $\pi$. In every
-witness the set of nonblank images of $R$ is $Q$, and the number of
-blanks in $R$ is $\ell=|R|-|Q|$. Write
+In each $C_w$ the successor sets of vertices in $R$ still have union
+$Q$, and exactly $\ell=|R|-|Q|$ path ends lie in $R$. Write
 \[
  r=|R|,\quad I=R\cap Q,\quad i=|I|,\quad
  Z=V\mm(R\cup Q),\quad z=|Z|.
@@ -185,30 +197,29 @@ outneighbors in $V$, then
  \end{array}
 \end{equation}
 \item\label{part:window}
-Number the vertices on a path of a witness from $1$ onwards. Let $X$
-be the positions of any selection of extra heads of the free end on that
-path, and write $X-1=\{j-1:j\in X\}$, allowing position zero. Then
+Number the vertices on a path of $C_w$ from $1$ onwards. Let $X$ be
+the positions of any selection of extra heads of $w$ on that path, and
+write $X-1=\{j-1:j\in X\}$, allowing position zero. Then
 \begin{equation}\label{eq:shift}
 2|X|=|X\cup(X-1)|+|X\cap(X-1)|.
 \end{equation}
 The vertices at the overlap positions $X\cap(X-1)$ lie in $Z$.
-If the path is the free path, has order $t$, and the selected heads lie
+If the path ends at $w$, has order $t$, and the selected heads lie
 in its last $a$ positions for an integer $a\ge1$, then
 $|X\cup(X-1)|\le\min(t,a)-1$.
 \end{enumerate}
 \end{lem}
 
 \begin{proof}
-For (a), the reference free end alone qualifies. The union of any
-nonempty collection of qualifying sets qualifies because each old
-witness still agrees with $\pi$ outside the union. If the stated $v$
-could be exposed, its configuration and the old witnesses would make
-$R\cup\{v\}$ qualify.
+For (a), the given configuration makes $v$ the free end, and $C_w$ makes
+each $w\in R$ the free end. All these assignments agree with $\pi$
+outside $R\cup\{v\}$. Since $v\in E$, maximality of $R$ gives $v\in R$.
 
-For (b), the nonblank images of all vertices are exactly the nonstarts,
-each used once. The assignments outside $R$ are fixed, so the remaining
-images are exactly $Q$. Precisely $|Q|$ vertices of $R$ have a nonblank
-assignment in each witness. Counting $R\cup Q$ gives the formula for $n$.
+For (b), every configuration uses each vertex other than a path start
+once as a successor. The assignments outside $R$ are fixed, so the same
+set $Q$ of successors remains for $R$ in every $C_w$. Exactly $|Q|$
+vertices of $R$ therefore have a successor. The other $\ell$ are path
+ends. Counting $R\cup Q$ gives the formula for $n$.
 
 For (c), at most $|Q|$ outneighbors of any $w$ are in $Q$.
 When $i>0$, there are at most $i(|Q|-i)$ arcs from $I$ to $Q\mm I$
@@ -246,12 +257,12 @@ $x$ gives a system on $W$ ending at $x$. Every vertex would then have
 at least $d$ outneighbors in $W$. But $W$ spans at most $\binom m2$ arcs,
 so its average outdegree is at most $(m-1)/2<d$.
 
-Apply Lemma~\ref{endpoints} to all systems on $W$ with the same fixed
-start, taking all vertices to be eligible. There is one blank, at the free
-end, so $\ell=1$. The start is outside $Q$ and has no assigned predecessor.
+Apply Lemma~\ref{endpoints} with the chosen system as reference, taking
+all systems on $W$ with its start and setting $E=W$. The only path end
+is the free end, so $\ell=1$. The start is outside $Q$ and has no predecessor.
 It cannot be an outneighbor of an end, since closing the path would give
-the cycle cover just excluded. Any other extra head of a witness end $w$
-has an assigned predecessor $v$ outside $R$, by Lemma~\ref{endpoints}(b).
+the cycle cover just excluded. In $C_w$, any other extra head of $w$
+has a predecessor $v$ outside $R$, by Lemma~\ref{endpoints}(b).
 Replace $v$'s arc to that head by the arc from $w$. If the head is on a
 cycle this appends the opened cycle to the path. If it is on the path,
 the suffix beginning at the head becomes a cycle. Either way the start and
@@ -301,41 +312,41 @@ Put $k=m+a-2d\le a$. In any legal system on $W$ the path has order
 at least $k$. Otherwise keep its cycles and replace its path by an
 opening of one order-$a$ cycle of $F$, exceeding $2d$ legally.
 
-Choose a reference legal system on $W$ maximizing the path order.
-Its end misses every spare cycle and so its path has order at least
-$d+2>k$. Indeed, opening a spare cycle at an outneighbor would lengthen
+Choose a legal system on $W$ of maximum path order as the reference
+configuration. Its end $h_0$ misses every spare cycle, so the path has
+order at least $d+2>k$. Indeed, opening a spare cycle at an outneighbor would lengthen
 the path, and on the path the end misses itself and its predecessor.
 Apply Lemma~\ref{endpoints} to all legal systems on $W$ with the
-reference start. Declare the first $\max(0,k-1)$ vertices of the
-reference path ineligible. Their assignments are consequently fixed
-in every witness.
+reference start. Take $E$ to be $W$ minus the first $\max(0,k-1)$
+vertices of the reference path. Since $R\subseteq E$, those vertices
+keep their successors in every $C_w$.
 
-We claim that each extra head of a witness end $w$ begins a suffix of
-its path of order at most $a$. Consider its possible locations.
+We claim that every extra head of $w$ lies among the last $a$ vertices
+of the path in $C_w$. Consider its possible locations.
 \begin{itemize}
 \item If the head is the start and the path has order greater than $a$,
 closing it partitions $W$ into long cycles. Opening a cycle at the
 successor of any chosen vertex gives a legal system ending there. Every
 vertex of $W$ would have at least $d$ outneighbors in $W$, contradicting
 the average bound in Section~\ref{sec:support}.
-\item If the head is on a spare cycle, its assigned predecessor $v$ is
-outside $R$ because the head is outside $Q$. The vertex $v$ is eligible
-because the protected vertices stay on the path. Opening the cycle at
-the head and appending it to $w$ leaves a legal system with the same
-start and exposes $v$, contrary to Lemma~\ref{endpoints}(a).
+\item If the head is on a spare cycle, its predecessor $v$ is
+outside $R$ because the head is outside $Q$. The vertex $v$ belongs to
+$E$ because the protected vertices stay on the path. Opening the cycle
+at the head and appending it to $w$ gives a legal system with the same
+start and free end $v$, contrary to Lemma~\ref{endpoints}(a).
 \item If the head is at position $j\ge2$ on the path, its predecessor
 at $j-1$ is again outside $R$. Suppose the suffix beginning at $j$
 has order greater than $a$. Detaching it gives a legal system on $W$
 whose path has order $j-1$. When $j-1<k$ this contradicts the lower
 bound on every legal path order on $W$. When $j-1\ge k$ the predecessor
-is eligible, and the change exposes it, again contrary to
+belongs to $E$ and becomes the free end, again contrary to
 Lemma~\ref{endpoints}(a). In both switches only the assignments at
-$w$ and the exposed predecessor change.
+$w$ and the predecessor change.
 \end{itemize}
 
-Lemma~\ref{endpoints}(d) now gives $2p_w\le a-1+z$. If $i=0$ choose $h$ to be the reference
-end with the reference witness. If $i>0$ choose $h\in I$ maximizing
-$p_h$ there, with any witness. By \eqref{eq:lower}, since $\ell=1$,
+Lemma~\ref{endpoints}(d) now gives $2p_w\le a-1+z$. If $i=0$ take
+$h=h_0$ and use the reference system for $C_h$. If $i>0$ choose $h\in I$
+maximizing $p_h$. By \eqref{eq:lower}, since $\ell=1$,
 \begin{equation}\label{eq:prefix}
 a-1+z\ge 2p_h\ge 2d-m+z+1=a-k+z+1.
 \end{equation}
@@ -344,10 +355,10 @@ cycles has order $m+a>2d$ and attains the threshold. The minimum number
 of order-$a$ cycles is therefore one. Hereafter $F$ denotes this single
 cycle or its vertex set.
 
-Write $P$ for the chosen witness path. Its first $k$ vertices lie outside
+Write $P$ for the path of $C_h$. Its first $k$ vertices lie outside
 $Q$. The start has no incoming assignment, and the next $k-1$ vertices
 have fixed predecessors outside $R$. The first $k-1$ vertices themselves
-are ineligible and hence lie in $Z$. Write $|P|=k+b$. When $i=0$ the
+lie outside $E$ and hence in $Z$. Write $|P|=k+b$. When $i=0$ the
 reference path has order greater than $k$. When $i>0$ its chosen end
 $h\in Q$ is beyond the first $k$ positions. Thus $b\ge1$.
 
@@ -362,7 +373,7 @@ Its suffix closes to a cycle $J$ of order $f$ satisfying
 b+2\le f=k+b-q+1\le a.
 \end{equation}
 Every head of $h$ on $P$ lies in $J$, since all earlier positions are
-outside $Q$. Let $U$ be the union of the spare cycles of this witness,
+outside $Q$. Let $U$ be the union of the spare cycles of $C_h$,
 all long. Then
 \begin{equation}\label{eq:spares}
 u=|U|=2d-a-b\le2d-a-1,\qquad u+a+f>2d.
@@ -516,18 +527,18 @@ and take all legal systems on $V$ with this start. In (b), fix the two
 roots $\alpha,\beta$ and take all configurations satisfying (i) or (ii),
 allowing the choice of pinned path to vary. The preceding constructions
 and the degree hypothesis give at least $d$ outneighbors in $V$ for
-every free end in either family. Choose a reference member and apply
-Lemma~\ref{endpoints} with all vertices eligible.
+every free end in either family. Choose a reference configuration and
+apply Lemma~\ref{endpoints} with $E=V$.
 
 For the one-path family write $H$ for its only path. Here $\ell=1$.
 For the two-path family $\ell=1$ or $2$, according as the reference
-pinned end is outside or inside $R$. When $\ell=1$, its blank lies
-outside $R$ and stays fixed in every witness. The free end of a witness
-lies in $R$, so this fixed vertex is the pinned end of every witness.
+pinned end is outside or inside $R$. When $\ell=1$, this end lies
+outside $R$ and its successor set stays empty in every $C_w$. The free
+end $w$ lies in $R$, so the fixed vertex is the pinned end of $C_w$.
 
 \step{Location of the extra heads.}
-In a witness for $w\in R$, a nonroot extra head has an assigned
-predecessor outside $R$. By Lemma~\ref{endpoints}(a), switching its
+In $C_w$, each nonroot extra head of $w$ has a predecessor outside
+$R$. By Lemma~\ref{endpoints}(a), switching its
 incoming arc to one from $w$ cannot give another member with that
 predecessor free. An extra head on a spare cycle would allow us to
 open and append the cycle. An extra head on $H$ other than its root
@@ -540,17 +551,18 @@ A nonroot extra head on $K$ must begin a suffix of order at most
 $a-|H|$. Otherwise transfer that suffix to follow $H$ by the arc from
 $w$. The extended path ends at $v$, has order greater than $a$, and
 can be pinned by (i) since $v$ still sends to both roots. What remains
-of $K$ is a nonempty path ending at the released predecessor. The move
-changes only the assignments at $w$ and that predecessor. It would
-therefore expose a vertex outside $R$.
+of $K$ is a nonempty path ending at the predecessor. The move changes
+only the assignments at $w$ and that predecessor, making the latter the
+free end outside $R$ in contradiction to Lemma~\ref{endpoints}(a).
 
 \step{Counting on a long free path.}
 Suppose $|H|>a$. There are no nonroot extra heads on $K$. Beyond the
 nonroot heads in the last $a$ positions of $H$, the roots can contribute
 at most $\ell$ heads. This is immediate with one path or with $\ell=2$.
 With two paths and $\ell=1$, if $w$ sends to both roots we can designate
-$H$ as pinned by (i), without changing any assignment. This exposes the
-fixed pinned end outside $R$. Lemma~\ref{endpoints}(d) on $H$ therefore
+$H$ as pinned by (i), without changing any assignment. The formerly
+pinned end would then be free outside $R$, contrary to
+Lemma~\ref{endpoints}(a). Lemma~\ref{endpoints}(d) on $H$ therefore
 gives
 \begin{equation}\label{eq:long}
             2p_w\le a-1+z+2\ell \qquad (|H|>a).
@@ -589,15 +601,15 @@ If $i=0$, every $w\in R$ satisfies $2p_w\ge a+z+\ell+1$. With
 $\ell=1$, both upper bounds are at most $a+z+1$, below the required
 $a+z+2$. With $\ell=2$, the required bound is $a+z+3$. A short free
 path gives at most $a+z+2$, and a long one at most $a+z+3$.
-Thus the free path of every witness is long and equality holds in
-\eqref{eq:long} for each witness.
+Thus the free path in every $C_w$ is long and equality holds in
+\eqref{eq:long} for every $w\in R$.
 
 Equality requires all $z$ vertices of $Z$ to occur as overlaps among
 the nonroot extra heads in the last $a$ positions of its free path.
-Neither root is such an overlap. Both are outside $Q$, because no
-assignment has a root as its image. Hence both belong to $R$. Choose
-a witness exposing one of the roots. Since it is both a path start
-and the free end, its path is a singleton. This contradicts $|H|>a$.
+Neither root is such an overlap. Both are outside $Q$ because no root
+occurs in a successor set. Hence both belong to $R$. In $C_\alpha$,
+the root $\alpha$ is also the free end, so its path is a singleton.
+This contradicts $|H|>a$.
 \end{proof}
 
 
