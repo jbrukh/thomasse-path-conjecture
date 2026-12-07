@@ -21,9 +21,9 @@ The [audit](Thomasse/AllDegrees/Audit.lean) reports the axiom dependencies. The 
 
 | Paper | Lean sources |
 |---|---|
-| §2, endpoint assignments and the outdegree count | [Endpoint families](Thomasse/AllDegrees/Endpoints.lean) · [Counting arcs](Thomasse/AllDegrees/Rows.lean) |
-| §§3–4, extremal systems and the return to a fixed prefix | [Threshold](Thomasse/AllDegrees/Extremal.lean) · [Reserved support](Thomasse/AllDegrees/Support.lean) · [Fixed prefix](Thomasse/AllDegrees/Prefix.lean) · [Return](Thomasse/AllDegrees/Return.lean) |
-| §§5–6, attainable ends and the two-path obstruction | [Starting sets](Thomasse/AllDegrees/Starts.lean) · [Common root](Thomasse/AllDegrees/CommonRoot.lean) · [Two roots](Thomasse/AllDegrees/TwoRoot.lean) |
-| §7, the interval inequality and the final contradiction | [Interval counts](Thomasse/AllDegrees/Intervals.lean) · [Repeated laps](Thomasse/AllDegrees/Laps.lean) · [Cycle inequality](Thomasse/AllDegrees/CycleBalance.lean) · [Conclusion](Thomasse/AllDegrees/Main.lean) |
+| §2, Lemmas 2–4. Moving the endpoint and counting extra heads | [Endpoint families](Thomasse/AllDegrees/Endpoints.lean) · [Counting arcs](Thomasse/AllDegrees/Rows.lean) |
+| §§3–4, Lemmas 5–9. Choosing cycles and forcing a return to the fixed prefix | [Threshold](Thomasse/AllDegrees/Extremal.lean) · [Reserved support](Thomasse/AllDegrees/Support.lean) · [Fixed prefix](Thomasse/AllDegrees/Prefix.lean) · [Return](Thomasse/AllDegrees/Return.lean) |
+| §§5–6, Lemmas 10–13. The two entrances and the two-path obstruction | [Starting sets](Thomasse/AllDegrees/Starts.lean) · [Common root](Thomasse/AllDegrees/CommonRoot.lean) · [Two roots](Thomasse/AllDegrees/TwoRoot.lean) |
+| §7, Lemmas 14–15. Missing arcs on intervals and the final count | [Interval counts](Thomasse/AllDegrees/Intervals.lean) · [Repeated laps](Thomasse/AllDegrees/Laps.lean) · [Cycle inequality](Thomasse/AllDegrees/CycleBalance.lean) · [Conclusion](Thomasse/AllDegrees/Main.lean) |
 
 In §7 the paper selects disjoint intervals over several laps of a cycle. The Lean proof derives the same per-cycle inequality by tracking the cumulative count of positions in the set `A` across laps.
