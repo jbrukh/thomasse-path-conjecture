@@ -1,4 +1,4 @@
-import Thomasse.AllDegrees.ExtraHeads
+import Thomasse.AllDegrees.Switches
 
 namespace Thomasse.AllDegrees
 universe u

@@ -1,9 +1,33 @@
-import Thomasse.AllDegrees.Orbits
+import Thomasse.AllDegrees.Endpoints
+import Thomasse.PathExtension
 import Thomasse.Reduction
 
 namespace Thomasse.AllDegrees
 universe u
 variable {V : Type u} {E : V → V → Prop}
+
+/-- A directed path with both endpoints available, including singleton paths. -/
+structure Path (E : V → V → Prop) where
+  first : V
+  before : List V
+  last : V
+  walk : Walk E first before last
+  simple : (before ++ [last]).Nodup
+
+def Path.vertices (p : Path E) := p.before ++ [p.last]
+
+theorem walkFirst {x y : V} {L : List V} {E : V → V → Prop} (walk : Walk E x L y) :
+    x ∈ L ++ [y] := by cases walk <;> simp
+
+/-- A path and any number of disjoint cycles. Their order is the length of
+the indicated support list. -/
+structure Packing (E : V → V → Prop) where
+  path : Path E
+  spares : List (List V)
+  cycles : ∀ C ∈ spares, Cycle E C
+  simple : (path.vertices ++ spares.flatten).Nodup
+
+def Packing.support (p : Packing E) := p.path.vertices ++ p.spares.flatten
 
 theorem leastValue {P : Nat → Prop} (existsValue : ∃ n, P n) :
     ∃ n, P n ∧ ∀ k, P k → n ≤ k := by
@@ -85,38 +109,5 @@ theorem freshExtension {y : V} (fresh : y ∉ p.support) (edge : E p.path.last y
     simp [or_left_comm,or_assoc,or_comm]
 
 end Packing
-
-/-- In a counterexample, some system larger than 2d has all cycles of
-order at least a, and each system larger than 2d has a cycle of order at
-most a. -/
-theorem criticalThreshold {T : List V} {d : Nat} (ori : Oriented E)
-    (deg : MinOut E T d) (ceiling : ¬ Long E T (2*d)) :
-    ∃ a, 3 ≤ a ∧
-      (∃ p : Packing E, p.support ⊆ T ∧ 2*d < p.support.length ∧ p.GirthAtLeast a) ∧
-      ∀ p : Packing E, p.support ⊆ T → p.GirthAtLeast (a+1) → p.support.length ≤ 2*d := by
-  classical
-  let P := fun a => ∃ p : Packing E, p.support ⊆ T ∧ 2*d < p.support.length ∧ p.GirthAtLeast a
-  have hasCycle (p : Packing E) (sub : p.support ⊆ T) (size : 2*d < p.support.length) :
-      ∃ C, C ∈ p.spares := by
-    cases he : p.spares with
-    | nil =>
-      exact False.elim (ceiling (p.path.isLong (fun _ h => sub (p.path_subset h))
-        (by simpa [Packing.support,he] using size)))
-    | cons C cs => exact ⟨C,by simp [he]⟩
-  obtain ⟨p,sub,big⟩ := largePacking ori deg
-  have p3 : P 3 := ⟨p,sub,big,fun C hc => cycleLength ori (p.cycles C hc)⟩
-  have bound (a) (good : P a) : a ≤ T.length := by
-    obtain ⟨z,zt,large,girth⟩ := good
-    obtain ⟨C,hc⟩ := hasCycle z zt large
-    exact Nat.le_trans (girth C hc) (cardLE (z.cycles C hc).1 (fun _ h => zt (z.cycle_subset hc h)))
-  obtain ⟨a,good,top⟩ := maximum P T.length ⟨3,bound _ p3,p3⟩
-  have a3 := top 3 (bound _ p3) p3
-  refine ⟨a,a3,good,?_⟩
-  intro p sub gir
-  apply Nat.le_of_not_gt
-  intro big
-  have larger : P (a+1) := ⟨p,sub,big,gir⟩
-  have e := top _ (bound _ larger) larger
-  omega
 
 end Thomasse.AllDegrees

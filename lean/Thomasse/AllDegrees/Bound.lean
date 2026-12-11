@@ -8,7 +8,7 @@ variable {V : Type u} {C : Type v} {E : V → V → Prop}
 vertices in R. The extra marks are in B. A mark at the penultimate
 position costs a missing arc into B, accounted for by the slack e. -/
 theorem pathMarks (p : Path E) (ori : Oriented E) (Z : List V) (nd : Z.Nodup)
-    (R B : V → Prop) {a e : Nat} (a3 : 3 ≤ a)
+    (R B : V → Prop) {a e : Nat} (a2 : 2 ≤ a)
     (hit : ∀ y ∈ Z, E p.last y ∧ ¬ B y)
     (window : ∀ y ∈ Z, ∃ A L : List V, p.vertices = A ++ y::L ∧ (y::L).length ≤ a)
     (follow : ∀ x y, R x → (x,y) ∈ p.edges → B y)
@@ -125,7 +125,7 @@ theorem chooseEnd {W : List V} (nd : W.Nodup) (ori : Oriented E)
 
 /-- The same count works for one or two paths. In the two-path case
 P is the joined path used only to count positions. -/
-theorem degreeBound {W : List V} (nd : W.Nodup) (ori : Oriented E) {a : Nat} (a3 : 3 ≤ a)
+theorem degreeBound {W : List V} (nd : W.Nodup) (ori : Oriented E) {a : Nat} (a2 : 2 ≤ a)
     (F : EndFamily V C) (ref : C) (ok : C → Prop) (roots : List V) (P : C → Path E)
     (endW : ∀ c, F.freeEnd c ∈ W) (blank : ∀ c, F.next c (F.freeEnd c) = none)
     (last : ∀ c, (P c).last = F.freeEnd c)
@@ -165,7 +165,7 @@ theorem degreeBound {W : List V} (nd : W.Nodup) (ori : Oriented E) {a : Nat} (a3
   let w := F.freeEnd c
   let Z := select W (fun y => E w y ∧ ¬ B y)
   have nz : Z.Nodup := select_nodup nd _
-  have marks := pathMarks (P c) ori Z nz R (fun y => y ∈ D) (e := e) a3 (by
+  have marks := pathMarks (P c) ori Z nz R (fun y => y ∈ D) (e := e) a2 (by
     intro y hy
     obtain ⟨_,hit,off⟩ := mem_select.mp hy
     rw [last]

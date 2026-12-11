@@ -23,6 +23,17 @@
 \title[Thomass\'e's directed path conjecture]{An elementary proof of\\
 Thomass\'e's directed path conjecture}
 \author{Jake Brukhman}
+% Keep the contact line and revision date together beneath the author's name.
+\makeatletter
+\renewcommand{\@setauthors}{%
+  \begin{center}
+    \medskip
+    \authors\par
+    {\small\href{mailto:jake@coinfund.io}{\texttt{jake@coinfund.io}}\par}
+    \medskip
+    11 December 2026
+  \end{center}}
+\makeatother
 \subjclass[2020]{05C20, 05C38}
 \keywords{Oriented graph, directed path, minimum outdegree}
 
@@ -86,8 +97,8 @@ the loss of outdegree when a longest cycle is deleted.
 \subsection*{Notation}
 Throughout, $G=(V,E)$ is a finite nonempty \emph{oriented graph}.
 Its arcs are ordered pairs of distinct vertices, and no pair occurs in
-both directions. We write $u\to v$ if $(u,v)\in E$ and say that $u$
-\emph{misses} $v$ otherwise. For $B\subseteq V$, let $d_B(u)$ count
+both directions. We say $u$ \emph{hits} $v$ and write $u\to v$ if $(u,v)\in E$.
+Otherwise $u$ \emph{misses} $v$. For $B\subseteq V$, let $d_B(u)$ count
 the \emph{outneighbors} of $u$ in $B$, that is, the vertices $v\in B$
 with $u\to v$. The \emph{outdegree} of $u$ is $d_V(u)$.
 
@@ -101,64 +112,41 @@ its \emph{order} $|H|$ counts vertices. Thus $P$ has length $\ell$
 and order $\ell+1$. A cycle of length $r$ has order $r$.
 
 \subsection*{Idea of the proof}
-Suppose every path has at most $2d$ vertices. We can still cover at
-least $2d+1$ vertices by a path and disjoint cycles
-(Lemma~\ref{lem:large}). A switch changes the path end while preserving
-the set of covered vertices. Our count uses two consequences of
-orientation. Among $t$ vertices there are at most $\binom{t}{2}$ arcs,
-and the end of a nontrivial path misses its predecessor.
+We first cover $2d+1$ or more vertices by a path and disjoint cycles.
+A \emph{switch} changes the path end without changing the set of
+covered vertices.
+The key estimate, Lemma~\ref{lem:bound}, finds an end with few
+outneighbors among the vertices we are free to rearrange.
 
-We choose such a cover to maximize the order $a$ of a shortest cycle,
-then to maximize the number of covered vertices outside the cycles of
-order $a$. Keeping these shortest cycles in reserve, we fix a prefix
-of the path and rearrange the rest. The one-path bound
-(Lemma~\ref{lem:one-path-bound}) gives an end with fewer than $d$
-outneighbors in the part we rearrange. By maximality, all its other
-outneighbors lie on the prefix, so an arc returns there.
-
-The remaining cycles have two disjoint sets of entrances, $A$ from
-a reserved cycle and $Y$ from the path end. Put $k=d-a$. Both sets
-have at least $k+2$ vertices, yet the predecessor of each vertex of $Y$
-misses at most $k$ vertices on these cycles. Applying the same count to two
-paths (Lemma~\ref{lem:two-path-bound}) restricts the cyclic order of
-the entrances. We process $k+1$ vertices of $A$ in any order, using
-the cyclic order to mark at most one vertex of $Y$ at each step.
-Some $\gamma\in Y$ remains unmarked. Its predecessor misses a
-different vertex at each step, giving $k+1$ in all. This marking
-argument replaces the interval count in the first version of the
-paper~\cite{brukhman}.
+If no path has $2d+1$ vertices, we use this estimate to force an arc
+back to a fixed part of the path. Two paths can then enter the remaining
+cycles. We pair their entrances so that each pair accounts for a
+different missing arc at a single vertex. This gives the contradiction
+and replaces the interval count in the first version~\cite{brukhman}.
 
 \section{Switches and endpoints}
 
 \begin{definition}[Configuration]\label{def:configuration}
-Let $X\subseteq V$. A \emph{one-path configuration of $G$ on $X$} is a pair
+Let $X\subseteq V$. A \emph{configuration of $G$ on $X$} is a pair
 $\Gamma=(P,\mathcal C)$, where $P$ is a path in $G$ and
-$\mathcal C=\{C_1,\ldots,C_m\}$ is a set of $m\ge 0$ cycles in $G$,
-such that their vertex sets form the disjoint union
+$\mathcal C=\{C_1,\ldots,C_m\}$ is a collection of cycles in $G$,
+possibly empty, with
 \[
-  X = V(P) \sqcup \bigsqcup_{i=1}^{m} V(C_i).
+  X=V(P)\sqcup\bigsqcup_{i=1}^m V(C_i).
 \]
-The \emph{support} of $\Gamma$ is $X$, its order is $|X|$, and its
-\emph{start} and \emph{end} are those of $P$.
-A \emph{two-path configuration of $G$ on $X$} is a triple
-$(P,P',\mathcal C)$ in which $P,P'$ are paths in $G$ and
-$V(P),V(P'),V(C_1),\ldots,V(C_m)$ partition $X$. Its \emph{starts} are
-the starts of the two paths. We call the end of $P$ the \emph{free end}.
+Its \emph{support} is $X$, its order is $|X|$, and its \emph{start}
+and \emph{end} are those of $P$.
 \end{definition}
 
-We write $HK$ for the concatenation of disjoint paths $H$ and $K$
-when the end of $H$ sends an arc to the start of $K$.
-Consider a one-path configuration of $G$ on $X$ with start $s$ and end
-$h$. Each $y\in X\setminus\{s\}$ has a \emph{predecessor} $x$, the
-vertex immediately before $y$ on its path or cycle. If $h\to y$ is an
-arc of $G$, a \emph{switch into $y$} replaces $x\to y$ by $h\to y$.
-The path now ends at $x$. Switching from $x$ into $y$ reverses the move.
-
-When $y$ lies on a cycle, deleting $x\to y$ \emph{opens} the cycle at
-$y$ into a path from $y$ to $x$. The switch appends this path to the
-one ending at $h$. When $y$ lies on the path, the switch closes the suffix
-beginning at $y$ into a cycle. In the diagram, the bold arrow enters
-$y$ and the circled vertex is the path end.
+Let $s$ and $h$ be the start and end. Each $y\in X\setminus\{s\}$
+has a \emph{predecessor} $x$, the vertex immediately before $y$
+on its path or cycle. Given $h\to y$,
+a \emph{switch into $y$} replaces $x\to y$ by $h\to y$, making $x$
+the new end. If $y$ lies on a cycle, the switch \emph{opens} the
+cycle at $y$ and appends it to the path. If $y$ lies on the path,
+the switch closes the suffix from $y$ into a cycle. Switching into $y$
+again reverses the move. The diagram circles the end and highlights
+the arc into $y$.
 \[
 \begin{tikzpicture}[
     vertex/.style={circle,fill=black,inner sep=0pt,minimum size=3.4pt,
@@ -188,419 +176,291 @@ $y$ and the circled vertex is the path end.
 \end{tikzpicture}
 \]
 
-Fix a nonempty family $\mathcal F$ of one-path configurations on $X$
-with common start $s$, and choose $\Gamma_0\in\mathcal F$. A
-configuration is \emph{reachable} if it can be obtained from $\Gamma_0$
-by zero or more switches within $\mathcal F$. Two sets of vertices in
-$X$ record what can change. Let $R$ be the set of all reachable path
-ends and $Q$ the set of vertices whose predecessor differs between
-two reachable configurations. Equivalently, $Q$ consists of the
-vertices into which a switch occurs in some such sequence.
+For an integer $a\ge2$, call a cycle \emph{long} if its order exceeds $a$.
+Fix a configuration on $S$ with start $s$ and only long cycles.
+Allow any switch that keeps all cycles long. A configuration is
+\emph{reachable} if we obtain it by zero or more such switches.
+Let $R$ be the set of reachable ends and $Q$ the set of vertices
+whose predecessor can change. If only the two configurations in
+the diagram are reachable, $R=\{h,x\}$ and $Q=\{y\}$.
 
-If the two configurations in the diagram are the only ones allowed,
-then $R=\{h,x\}$ and $Q=\{y\}$.
+In any reachable configuration with end $h$, the predecessors of
+vertices in $Q$ are precisely $R\setminus\{h\}$. Indeed, whenever
+a predecessor changes, the old and new predecessors are both in $R$.
+Conversely, if $x\in R\setminus\{h\}$, its outgoing arc $x\to y$
+is absent in a configuration ending at $x$, so $y\in Q$.
+Thus $|Q|=|R|-1$.
 
-\begin{lemma}[Reachable endpoints]\label{lem:endpoint}
-In any reachable configuration with end $h$, the predecessors of the
-vertices in $Q$ are exactly the vertices in $R\setminus\{h\}$.
-In particular, $|R|=|Q|+1$.
-\end{lemma}
-
-\begin{proof}
-Fix a reachable configuration and one of its arcs $x\to y$. If
-$x\in R$, a sequence of switches makes $x$ the end, so at some step
-it must remove $x\to y$. Conversely, if $y\in Q$, reversibility lets
-us reach a configuration in which $y$ has another predecessor.
-The first switch into $y$ makes $x$ the end. Thus $x\in R$ if and
-only if $y\in Q$. Since each vertex except $h$ has exactly one
-outgoing arc in the configuration, the pairing is bijective.
-\end{proof}
-
-A path of length $2d$ visits $2d+1$ vertices. We first show that we
-can cover this many vertices if we allow disjoint cycles alongside
-the path.
-
-\begin{lemma}[A large configuration]\label{lem:large}
-If every vertex of $G$ has at least $d$ outneighbors, then some
-one-path configuration of $G$ covers at least $2d+1$ vertices.
-\end{lemma}
-
-\begin{proof}
-Among all one-path configurations, including singleton paths, choose
-one of maximum order. Let $X$ be its support and $s$ its start. The end of every
-one-path configuration on $X$ has all its outneighbors in $X$, since an
-arc leaving $X$ would extend the path.
-
-If disjoint cycles cover $X$, deleting the outgoing cycle arc at any
-chosen vertex makes it a path end. Thus every vertex of $X$ has at
-least $d$ outneighbors in $X$. There are at most $\binom{|X|}{2}$ arcs
-within $X$, so $d|X|\le\binom{|X|}{2}$ and $|X|\ge 2d+1$.
-
-Otherwise, start from the chosen configuration and allow all switches
-on $X$ with start $s$. No reachable end sends an arc to $s$, since
-closing its path would cover $X$ by disjoint cycles. We can switch
-into every other outneighbor of that end, so every outneighbor of a
-vertex of $R$ belongs to $Q$.
-
-By Lemma~\ref{lem:endpoint}, $|R|=|Q|+1$. Adjoin one vertex of
-$R\setminus Q$ to $R\cap Q$. Among these $|R\cap Q|+1$ vertices,
-some vertex has at most $|R\cap Q|/2$ outneighbors in the set, by
-averaging. All its other outneighbors lie in $Q\setminus R$. Hence
-\[
-  2d \le |R\cap Q|+2|Q\setminus R|
-     = |R\cup Q|-1 \le |X|-1. \qedhere
-\]
-\end{proof}
-
-\section{Fixing the shortest cycles}
-
-Suppose the conjecture fails for some $d$, and choose a counterexample
-$G$ with the fewest vertices for this $d$. Every path in $G$ has at
-most $2d$ vertices. From any vertex $v$, the set of vertices reachable
-by directed paths contains all the outneighbors of its members and
-therefore induces a counterexample. By minimality, $v$ can reach every
-vertex of $G$. Thus $G$ is \emph{strongly connected}.
-
-Call a one-path configuration \emph{large} if it covers at least $2d+1$
-vertices. Lemma~\ref{lem:large} gives a large configuration, and every
-large configuration contains a cycle. Let $a$ be the largest possible
-order of a shortest cycle in a large configuration. Thus $a\ge3$.
-Call a cycle
-\emph{long} if its order exceeds $a$. By the choice of $a$, a one-path
-configuration whose cycles are all long covers at most $2d$ vertices.
-
-For each large configuration $\Gamma=(P,\mathcal C)$ whose cycles have
-order at least $a$, let
-\[
-  W(\Gamma)=V(P)\sqcup
-    \bigsqcup_{\substack{C\in\mathcal C\\ |C|>a}} V(C).
-\]
-Choose $\Gamma_*=(P_*,\mathcal C_*)$ maximizing $|W(\Gamma)|$.
-Write $X$ for its support and $W=W(\Gamma_*)$. The cycles of order
-$a$ in $\mathcal C_*$ cover exactly $X\setminus W$. The path and long
-cycles form a configuration on $W$, so $|W|\le 2d<|X|$. We may rearrange the
-path and long cycles on $W$ while keeping the cycles on $X\setminus W$
-fixed. The resulting configuration on $X$ is still large.
-
-\begin{lemma}[Endpoints on $W$]\label{lem:closed}
-In every one-path configuration on $W$ whose cycles are long, all
-outneighbors of the path end lie in $W$.
-\end{lemma}
-
-\begin{proof}
-Suppose the path end has an outneighbor $y\notin W$. If $y\notin X$,
-append $y$ to the path. If $y\in X\setminus W$, a switch into $y$
-appends all $a$ vertices of its cycle to the path. In either case the
-resulting configuration $\Gamma'$ is large and all its cycles have
-order at least $a$. Yet $|W(\Gamma')|$ exceeds $|W|$ by $1$ in the
-first case and by $a$ in the second, contradicting maximality.
-\end{proof}
-
-In particular, disjoint long cycles alone cannot cover $W$. If they
-did, deleting the outgoing cycle arc at any chosen vertex would make
-it a path end. By Lemma~\ref{lem:closed}, every vertex would then
-have at least $d$ outneighbors in $W$, although the average outdegree
-within $W$ is at most $(|W|-1)/2<d$.
-
-\section{A return to a fixed prefix}
-
-By Lemma~\ref{lem:closed}, every outneighbor of the path end lies
-in $W$. If we fix a prefix and find an end with fewer than $d$
-outneighbors among the vertices we rearrange, an arc must return
-to the prefix. The following bound tells us how many vertices to
-rearrange.
-
-\begin{lemma}[One-path bound]\label{lem:one-path-bound}
-Let $a\ge3$ be an integer. Start with a one-path configuration on $S$
-in which every cycle has order greater than $a$. Allow all switches
-that preserve this condition. Then some reachable end $h$ satisfies
+\begin{lemma}[Endpoint bound]\label{lem:bound}
+Some reachable end $h$ satisfies
 \[
   2d_S(h)\le |S|+a-2.
 \]
+If every reachable end misses the start, the bound improves by one.
 \end{lemma}
 
 \begin{proof}
-Let $s$ be the start and put $B=Q\cup\{s\}$. Since $s$ has no
-predecessor, $s\notin Q$ and $|B|=|R|$ by
-Lemma~\ref{lem:endpoint}. Choose $h\in R$ minimizing $d_B(h)$.
-If $R\cap B\ne\emptyset$, averaging within $R\cap B$ gives
-$2d_B(h)\le |R\cap B|-1+2|B\setminus R|$. If $R\cap B=\emptyset$,
-use $d_B(h)\le |B|$. Thus
+Put $B=Q\cup\{s\}$, omitting $s$ if every reachable end misses it.
+In each reachable configuration, every outneighbor of the end that
+lies in $S\setminus B$ is among the last $a$ vertices of the path. Otherwise we could switch into it,
+putting it in $Q$.
+
+Choose $h\in R$ minimizing $d_B(h)$ and put $i=|R\cap B|$. Then
 \[
-  2d_B(h)\le |B|+|B\setminus R|,
+  2d_B(h)\le 2|B|-i,
 \]
-with equality only if $h$ sends an arc to every vertex of $B$.
+with equality only if $h$ hits all of $B$. Indeed, if $i>0$, some
+vertex of $R\cap B$ has at most $(i-1)/2$ outneighbors there by
+averaging, and at most $|B|-i$ elsewhere in $B$.
 
-Fix a reachable configuration with end $h$. Let $Z$ be the set of
-outneighbors of $h$ in $S\setminus B$. Each $y\in Z$ lies among the
-last $a$ vertices of the path. Indeed, if $y$ lay on a cycle or began
-a suffix of order greater than $a$, we could switch into $y$, placing
-it in $Q$.
-
-Mark the vertices of $Z$ and the vertex following each member of
-$Z\cap R$. The latter marks lie in $Q$ by Lemma~\ref{lem:endpoint},
-so we have marked $M=|Z|+|Z\cap R|$ distinct positions among the
-last $a$ positions of the path. The end $h$ misses itself and its
-predecessor, if present. Hence the last position is unmarked and
-$M\le a-1$. If $M=a-1$, the penultimate position must carry an
-extra mark. It belongs to $B$ and is missed by $h$, so the preceding
-bound on $2d_B(h)$ is strict. In either case,
+Let $Z$ be the outneighbors of $h$ in $S\setminus B$. In a reachable
+configuration ending at $h$, mark $Z$ and the vertex following each member
+of $Z\cap R$. These extra marks lie in $Q$, so all
+$M=|Z|+|Z\cap R|$ marks are distinct. The end misses itself and its
+predecessor, if present, so the last position is unmarked and $M\le a-1$.
+If $M=a-1$, the penultimate position must carry an extra mark.
+Then $h$ misses a vertex of $B$, so the bound on $2d_B(h)$ is strict.
+In either case,
 \begin{equation}\label{eq:count}
 \begin{aligned}
   2d_S(h)&=2d_B(h)+M+|Z\setminus R|\\
-         &\le |B|+|B\setminus R|+a-2+|S\setminus(R\cup B)|\\
-         &=|S|+a-2+|B|-|R|.
+  &\le 2|B|-i+a-2+|S\setminus(R\cup B)|\\
+  &=|S|+a-2+|B|-|R|.
 \end{aligned}
 \end{equation}
-The last two terms cancel since $|B|=|R|$.
+Here $|B|=|R|$, or $|B|=|R|-1$ if we omitted $s$.
 \end{proof}
 
-We want to rearrange $2d-a+1$ vertices, so that the bound in
-Lemma~\ref{lem:one-path-bound} becomes $2d-1$. First apply the lemma
-with $S=W$. By Lemma~\ref{lem:closed}, every reachable end has at
-least $d$ outneighbors in $W$, so $|W|\ge 2d-a+2$.
+\section{Forcing a return arc}
 
-Fix a cycle $F\in\mathcal C_*$ of order $a$ and take a one-path
-configuration on $W$ with only long cycles. Its cycles cover at most
-$2d-a$ vertices, since we can keep them and open $F$ as the path.
-Its path therefore has a prefix $I$ of order $|W|-(2d-a)\ge2$.
-Let $s$ be the end of $I$ and put $T=W\setminus V(I)$. Then
-$|T|=2d-a$ and $|T\cup\{s\}|=2d-a+1$.
+A path of length greater than $2d$ can be truncated. Suppose then
+that every vertex has at least $d$ outneighbors but every path has
+at most $2d$ vertices. We may assume $G$ is strongly connected.
+Indeed, restrict to a smallest nonempty set closed under taking
+outneighbors. For any vertex $v$ in this set, the vertices reachable
+from $v$ form a nonempty closed subset and hence exhaust the set.
 
-On $T\cup\{s\}$ start with the suffix from $s$ and the same cycles.
-After any sequence of switches keeping the cycles long, reattach the
-fixed prefix at $s$. Write $P$ for the resulting path, $h$ for its
-end, and $U=W\setminus V(P)$.
+Call a configuration \emph{large} if its order exceeds $2d$.
+To see that one exists, take a configuration of maximum order, with
+support $X$. In any configuration on $X$, all outneighbors of the end
+lie in $X$, since otherwise we could extend the path. If disjoint cycles
+cover $X$, deleting the outgoing cycle arc of any vertex makes it
+a path end. Thus $d|X|\le\binom{|X|}{2}$, so $|X|>2d$. Otherwise
+every end misses its start, since closing the path would give a cycle
+cover. All cycles have order at least three, so
+Lemma~\ref{lem:bound} with $a=2$ gives $2d\le |X|-1$.
 
-\begin{lemma}[A return arc]\label{lem:return}
-For some such configuration, $h$ sends an arc to $I$ strictly before
-$s$. Let $z$ be the first outneighbor of $h$ in the order of $P$.
-The suffix from $z$ to $h$ closes to a cycle $J$ satisfying
+Every large configuration contains a cycle. Let $a$ be the largest
+possible order of a shortest cycle in a large configuration. Call a
+configuration \emph{admissible} if all its cycles are long, that is,
+of order greater than~$a$. By our choice of $a$, every admissible
+configuration has order at most $2d$.
+
+Among large configurations $(P_0,\mathcal C_0)$ with all cycles of
+order at least $a$, choose one maximizing $|W|$, where
 \[
-  |J|\le a,\qquad |U|\le 2d-a<|U|+|J|.
+  W=V(P_0)\sqcup\bigsqcup_{\substack{C\in\mathcal C_0\\|C|>a}} V(C).
 \]
+Fix a cycle $F\in\mathcal C_0$ of order $a$ and put $b=2d-a$.
+We use two consequences of these choices.
+
+\begin{itemize}
+\item In any admissible configuration on $W$, the end has all its
+outneighbors in $W$. Indeed, combine this configuration with the
+fixed cycles of order $a$. An arc from the end leaving $W$ would
+let us append a new vertex or open and append one of these cycles.
+Either move gives a large configuration with a larger $|W|$.
+\item Disjoint long cycles in $W$ cover at most $b$ vertices.
+Indeed, opening $F$ as a path alongside them gives an admissible
+configuration.
+\end{itemize}
+
+\begin{lemma}[Return arc]\label{lem:return}
+We can choose an admissible configuration on $W$ whose path $P$
+ends at a vertex $h$ with an outneighbor on $P$, so that
+\[
+  |U|\le b<|U|+|J|,\qquad |J|\le a,
+\]
+where $U=W\setminus V(P)$ and $J$ is the cycle formed by returning
+from $h$ to its first outneighbor in the order of $P$.
 \end{lemma}
 
 \begin{proof}
-Apply Lemma~\ref{lem:one-path-bound} again, now with
-$S=T\cup\{s\}$. Some reachable end $h$ satisfies
+Start with the path and long cycles on $W$. Trim vertices from the
+front of the path until the remaining support $S$ has at most $b+1$
+vertices. The second observation ensures that the path is still nonempty.
+We chose $b+1$ so that Lemma~\ref{lem:bound} gives an end $h$ with
 \[
-  2d_{T\cup\{s\}}(h)\le |T|+1+a-2=2d-1.
+  2d_S(h)\le |S|+a-2\le 2d-1.
 \]
-All its outneighbors lie in $W$ by Lemma~\ref{lem:closed}, so one lies
-on $I$ before $s$. The cycle $J$ and the cycles on $U\subseteq T$
-cover all of $T$ as well as $z$ and $s$. Hence
-$|U|\le |T|<|U|+|J|$. If $J$ were long, these cycles and an opening
-of $F$ would give a one-path configuration with only long cycles on
-more than $a+|T|=2d$ vertices.
+Switches preserve the start, so we can reattach the trimmed vertices
+to obtain $P$. By the first observation, all outneighbors of $h$ lie
+in $W$, hence at least one lies in the trimmed prefix. That prefix
+is therefore nonempty, so $|S|=b+1$.
+
+Now $U$ and $J$ together cover $S$ and at least one trimmed vertex.
+Since $U$ is covered by long cycles, the second observation gives
+$|U|\le b$ and rules out a long $J$.
 \end{proof}
 
-Fix this configuration. The cycles on $U$ now separate $F$ from $J$.
-Indeed, if a path from $F$ to $J$ avoided $U$, a shortest such path
-would meet $F$ and $J$ only at its ends. We could open $F$ to end at
-the first of these vertices and $J$ to start at the second. The
-resulting path and the long cycles on $U$ would cover at least
-$a+|J|+|U|>2d$ vertices, a contradiction. Strong connectivity
-therefore implies $U\ne\emptyset$. Since $U$ contains a long cycle,
-$a<|U|\le 2d-a$, so $a<d$.
+Fix this configuration. If $U$ were empty, a shortest path from $F$
+to $J$ would join an opening of $F$ to an opening of $J$. Such a path
+exists by strong connectivity and meets the two cycles only at its
+ends. The joined path would have at least $a+|J|>2d$ vertices.
+Thus $U$ contains a long cycle, so $a<|U|\le 2d-a$.
 
-\section{Entering the remaining cycles}
+\section{Two ways into the cycles}
 
-There are two ways to enter $U$. A path from $F$ must meet $U$ before
-reaching $P$, since every vertex of $P$ can reach $J$ along $P$.
-Let $A$ consist of the vertices $\alpha\in U$ reached by a path $D$
-that begins with an opening of $F$, ends at $\alpha$, and meets $W$
-only at $\alpha$. From the other side, the end $h$ of $P$ can enter
-$U$ directly at any vertex of
+Let $D$ be a longest path outside $W$, with end $t$. Opening $F$
+shows that $|D|\ge a$. From any vertex of $P$ we can visit at least
+$|J|$ vertices without leaving $P$. We follow $P$ to $J$ and then
+traverse $J$ up to the vertex preceding our point of entry.
+Thus $t$ misses $P$, since otherwise $D$ could continue into $P$
+and, with the cycles on $U$, cover at least $a+|J|+|U|>2d$ vertices.
+
+By maximality of $D$, every outneighbor of $t$ off $D$ lies in $U$.
+Likewise every outneighbor of $h$ off $P$ lies in $U$ by the first
+observation on $W$. We obtain two sets of \emph{entrances},
 \[
+  A=\{\alpha\in U:t\to\alpha\},\qquad
   Y=\{\beta\in U:h\to\beta\}.
 \]
+For $\beta\in Y$, write $p_\beta$ for its predecessor on its cycle
+in $U$. Put $k=d-a$, which is positive since $a<2d-a$.
 
-Call $w$ a \emph{common end} if it occurs as a path end both with a
-start in $A$ and with a start in $Y$, using one-path configurations on
-$U$ whose cycles are long. The two configurations may coincide.
-
-\begin{lemma}[Two entrances]\label{lem:two-entrances}
-Every outneighbor of a common end $w$ lies in $U$. In particular,
-$d_U(w)\ge d$.
+\begin{lemma}[Entrance counts]\label{lem:counts}
+Both $A$ and $Y$ have at least $k+2$ vertices. For each $\beta\in Y$,
+$p_\beta$ misses at most $k$ vertices of $U$.
 \end{lemma}
 
 \begin{proof}
-Take the configuration starting at $\beta\in Y$. The arc $h\to\beta$
-joins $P$ to its path, giving a configuration on $W$ with end $w$.
-By Lemma~\ref{lem:closed}, every outneighbor of $w$ lies in $W$.
+No arc from $h$ back along $P$ closes a long cycle, by the choice of $J$.
+Nor can an arc from $t$ back along $D$ close one. Such a cycle, the
+cycles on $U$ and an opening of $J$ would form a large admissible
+configuration.
+Each end can hit only the last $a$ vertices of its own path and
+misses the last two. Thus it has at least $d-(a-2)=k+2$ outneighbors
+in $U$.
 
-Now take the configuration starting at $\alpha\in A$ and join a
-witnessing path $D$ to its path at $\alpha$. If $w\to z$ for some
-$z\in V(P)$, follow $P$ from $z$ until first reaching $J$, then
-traverse an opening of $J$ starting there. Together with the remaining
-long cycles, this path covers at least $a+|U|+|J|>2d$ vertices by
-Lemma~\ref{lem:return}, contradicting the choice of $a$. Thus every
-outneighbor of $w$ lies in $W\setminus V(P)=U$.
+Switch from $h$ into $\beta$. The new end $p_\beta$ has all its
+outneighbors in $W$. If it hits $z$ on $P$, the suffix of $P$ from
+$z$ and the opened cycle of $\beta$ form a long cycle. Together
+with the other cycles on $U$ it covers at most $b$ vertices.
+Thus every outneighbor of $p_\beta$ lies in $U$ or among the last
+$b-|U|$ vertices of $P$. Among these $b$ vertices it misses at most
+$b-d=k$.
 \end{proof}
 
-It follows that $A\cap Y=\emptyset$. Indeed, suppose $\alpha\in A\cap Y$.
-Open its cycle at $\alpha$ and keep the other cycles on $U$. Every end
-reachable with this start and only long cycles is common, so it has at
-least $d$ outneighbors in $U$ by Lemma~\ref{lem:two-entrances}. Yet
-Lemma~\ref{lem:one-path-bound} gives such an end $w$ with
-$2d_U(w)\le |U|+a-2\le 2d-2$, since $|U|\le 2d-a$ by
-Lemma~\ref{lem:return}.
+Call $w\in U$ a \emph{common end} if two admissible configurations
+on $U$, one starting in $A$ and one in $Y$, both end at $w$.
+The two configurations may coincide.
 
-Put $k=d-a$. For each entrance $\beta\in Y$, let $p_\beta$ be the
-predecessor of $\beta$ on its cycle in $U$.
-
-\begin{lemma}[Entrance counts]\label{lem:entrance-counts}
-Each of $A$ and $Y$ contains at least $k+2$ vertices. For every
-$\beta\in Y$, $p_\beta$ sends an arc to all but at most $k$ vertices
-of $U$.
+\begin{lemma}[Common ends]\label{lem:common}
+Every common end $w$ satisfies $d_U(w)\ge d$. In particular,
+$A\cap Y=\emptyset$.
 \end{lemma}
 
 \begin{proof}
-Choose a longest path $D$ outside $W$ beginning with an opening of
-$F$. Every outneighbor of its end off $D$ lies in $W$ by maximality,
-and hence in $A$ since $D$ cannot enter $P$ directly. No return arc
-on $D$ closes a long cycle. Such a cycle, the cycles on $U$, and an
-opening of $J$ would cover more than $2d$ vertices by
-Lemma~\ref{lem:return}.
+Prepend $P$ to the path starting in $Y$. This gives an admissible
+configuration on $W$, so all outneighbors of $w$ lie in $W$.
+Now prepend $D$ to the path starting in $A$. If $w$ hits $P$,
+we can continue for at least $|J|$ more vertices. Counting the
+remaining cycles gives an admissible configuration on at least
+$a+|U|+|J|>2d$ vertices, a contradiction. Thus all outneighbors of
+$w$ lie in $U$.
 
-On $P$ the longest cycle closed by a return arc is $J$, also of order
-at most $a$. Every outneighbor of $h$ off $P$ lies in $Y$ by
-Lemma~\ref{lem:closed}. On either path, the head of every return arc lies
-among the last $a$ positions, and the end misses itself and its predecessor. Thus
-each end has at least $d-(a-2)=k+2$ outneighbors off its path, giving
-the bounds on $A$ and $Y$.
-
-Now switch from $h$ into $\beta\in Y$. By Lemma~\ref{lem:closed}, all
-outneighbors of the new end $p_\beta$ lie in $W$. An arc $p_\beta\to z$
-with $z\in V(I)$ would close a long cycle containing every vertex of
-the cycle of $\beta$ and the suffix of $P$ from $z$. Together with the
-other cycles on $U$, it would cover $T\cup\{z\}$. Opening
-$F$ would then give a configuration with only long cycles on more
-than $a+|T|=2d$ vertices. Hence all outneighbors of $p_\beta$ lie
-in $T=W\setminus V(I)$. Thus $p_\beta$ misses at most $|T|-d=k$ vertices of $T$,
-and $U\subseteq T$.
+If $\alpha\in A\cap Y$, open its cycle at $\alpha$. Every reachable
+end is common, yet Lemma~\ref{lem:bound} gives one with
+$2d_U(w)\le |U|+a-2<2d$.
 \end{proof}
 
-\section{Switches on two paths}
+\section{Pairing the entrances}
 
-By Lemma~\ref{lem:entrance-counts}, each $p_\beta$ with $\beta\in Y$
-has an outneighbor $\alpha\in A$. Cutting the cycle arcs entering
-$\alpha$ and $\beta$ gives two paths. One ends at $p_\beta$, which
-has arcs in $G$ to both starts.
+We will discard one entrance from each set at a time. The aim is to
+make the predecessor of every remaining member of $Y$ miss at least
+one vertex of each discarded pair.
 
-We prove a bound for this situation on any support $S$. Start with
-a two-path configuration whose cycles are long. Let $s_1,s_2$ be its
-starts and suppose one path $K_0$ ends at a vertex $v$ with arcs to
-both starts. Keep $v$ and the set $\{s_1,s_2\}$ fixed. Write $K$ for
-the current path ending at $v$ and $H$ for the path with free end $w$.
-The paths may exchange starts.
-
-A switch replaces a used arc $x\to y$ by $w\to y$ and makes $x$ the
-new free end. Allow switches only if all cycles remain long and
-either $K=K_0$ or $|K|>a$ in the resulting configuration. In the
-latter case $v$ can close $K$ into a long cycle.
-
-\begin{lemma}[Two-path bound]\label{lem:two-path-bound}
-Some reachable free end $w$ satisfies $2d_S(w)\le |S|+a-1$.
+\begin{lemma}[Order of the entrances]\label{lem:order}
+Suppose $\alpha\in A$, $\beta\in Y$ and $p_\beta\to\alpha$.
+Then $\alpha$ and $\beta$ lie on the same cycle. If $\gamma\in Y$
+lies strictly between $\alpha$ and $\beta$ in its directed order,
+then $p_\gamma$ misses $\beta$.
 \end{lemma}
 
 \begin{proof}
-Let $R$ be the reachable free ends and $Q$ the vertices whose
-predecessor can change. The proof of Lemma~\ref{lem:endpoint} still
-applies. Each switch is reversible and makes the tail of the removed
-arc free. The fixed end $v$ never belongs to $R$, so every member of
-$R$ except the current free end has a unique outgoing arc. Thus
-$|Q|=|R|-1$. With $B=Q\cup\{s_1,s_2\}$ we have $|B|=|R|+1$.
+Cut the cycle arcs entering $\alpha$ and $\beta$. This gives two
+paths $K,H$ and leaves the other cycles intact. Let $K$ be the path
+ending at $v=p_\beta$. Since $v$ has arcs to both starts, we can
+join the paths in the order $KH$. We seek an end with fewer than
+$d$ outneighbors in $U$, which by Lemma~\ref{lem:common} cannot
+be common.
 
-Choose a reachable $w$ minimizing $d_B(w)$. For the count, join $K$
-to $H$ by the arc from $v$ to the start of $H$. We claim that every
-outneighbor $y$ of $w$ in $S\setminus B$ lies in the last $a$
-positions of $KH$. Otherwise we can switch into $y$. On a cycle,
-the switch appends that cycle to $H$. On $H$, it detaches a long
-suffix as a cycle. On $K$, let $D$ be the segment from $y$ to $v$.
-The suffix of $KH$ is $DH$, and the new path ending at $v$ is $HD$,
-of the same order. In all three cases the switch is allowed, contrary
-to $y\notin Q$.
-
-We can now mark positions on $KH$ as in the proof of
-Lemma~\ref{lem:one-path-bound}. The joining arc leaves $v\notin R$,
-so every extra mark still lies in $Q$. Since $|B|=|R|+1$,
-\eqref{eq:count} gives
+Apply the switches of Lemma~\ref{lem:bound} to this path with one
+variation. Never switch into either start $\alpha,\beta$, and keep
+$v$ immediately before the second start. When a switch would detach
+a long suffix $MH$ containing $v$, write $K=LM$. Open the resulting
+cycle at the start of $H$ and put it before $L$. The move is
 \[
-  2d_S(w)\le |S|+a-2+|B|-|R|=|S|+a-1. \qedhere
+    (LM)H
+    \quad\longmapsto\quad
+    \underbrace{HM}_{\text{new }K}\,\underbrace{L}_{\text{new }H}.
 \]
-\end{proof}
+Here $H$ enters $M$ by the switching arc and $v$ enters $L$ by its
+arc to the old first start. This exchanges the two starts. Each
+time $K$ changes, its new order is $|MH|>a$.
 
-\section{Counting the missing arcs}
+Let $R$ again be the reachable ends and $Q$ the vertices \emph{outside}
+$\{\alpha,\beta\}$ whose predecessor can change. Outside these starts
+a switch changes only the predecessor of its target. Also, $v$ is
+never an end. Thus the predecessors of $Q$ are still exactly $R$
+minus the current end.
 
-Since $|U|+a\le2d$, Lemma~\ref{lem:two-path-bound} gives a free end
-with fewer than $d$ outneighbors in $U$. Such an end cannot be common.
-We use this fact to constrain the order of the entrances on the fixed
-cycles covering $U$.
-
-\begin{lemma}[Order of the entrances]\label{lem:entrance-order}
-Let $\alpha\in A$ and $\beta\in Y$ satisfy $p_\beta\to\alpha$. Then
-$\alpha$ and $\beta$ lie on the same cycle. If $\gamma\in Y$ is
-interior to the directed segment from $\alpha$ to $\beta$ on that
-cycle, then $p_\gamma$ misses $\beta$.
-\end{lemma}
-
-\begin{proof}
-Cut the cycle arcs entering $\alpha$ and $\beta$, and let $K_0$ be
-the path ending at $v=p_\beta$. Since $v$ sends arcs to both starts,
-we can reach a configuration with a free end $w$ that is not common,
-by Lemmas~\ref{lem:two-path-bound} and~\ref{lem:two-entrances}.
-
-Write $K$ for the path now ending at $v$ and $H$ for the one ending
-at $w$. If $|K|>a$, we can join $K$ to $H$, or close $K$ into a
-long cycle and keep $H$ as the path. These two configurations give
-both starts the same end $w$, making it common. Hence $K=K_0$ and
-$|K_0|\le a$ by the switch rule. If the cuts were on different cycles,
-$K_0$ would be the whole opened cycle of $\beta$, of order greater
-than $a$. So $K_0$ runs from $\alpha$ to $p_\beta$ on their common
-cycle, and $H$ starts at $\beta$.
-
-For an intervening $\gamma\in Y$, split $K_0=K_1K_2$ just before
-$\gamma$, so $K_1$ ends at $p_\gamma$. If $p_\gamma\to\beta$, we
-obtain two paths by joining the pieces in different orders,
+Put $B=Q\cup\{\alpha,\beta\}$. Every outneighbor of the end in
+$U\setminus B$ lies among the last $a$ vertices of $KH$, since
+otherwise we could switch into it. Hence~\eqref{eq:count} applies with
+$|B|=|R|+1$, giving a reachable end $w$ with
 \[
-  \underbrace{K_1K_2H}_{\text{starts at }\alpha}
-  \qquad\text{and}\qquad
-  \underbrace{K_2K_1H}_{\text{starts at }\gamma}.
+  2d_U(w)\le |U|+a-1<2d.
 \]
-The first uses $v\to\beta$ and the second uses $v\to\alpha$ and
-$p_\gamma\to\beta$. Both end at $w$ and leave the same long cycles.
-This would make $w$ common.
+Write $KH$ for the resulting path. If $|K|>a$, we could keep $KH$
+or close $K$ into a long cycle and keep $H$. This gives both starts
+the end $w$, a contradiction. Hence $|K|\le a$ and $K$ has never
+changed. Had the cuts
+been on different cycles, $K$ would have been the whole opened cycle
+of $\beta$. Thus the cuts are on one cycle, $K$ runs from $\alpha$
+to $p_\beta$, and $H$ starts at $\beta$.
+
+For an intervening $\gamma$, split $K=K_1K_2$ just before $\gamma$.
+If $p_\gamma\to\beta$, both
+\[
+   \underbrace{K_1K_2H}_{\text{starts at }\alpha}
+   \qquad\text{and}\qquad
+   \underbrace{K_2K_1H}_{\text{starts at }\gamma}
+\]
+are paths ending at $w$. The second uses $v\to\alpha$ and
+$p_\gamma\to\beta$. Again $w$ would be common.
 \end{proof}
 
 \begin{proof}[Proof of the theorem]
-Put $k=d-a$ as before. By Lemma~\ref{lem:entrance-counts}, we may
-choose $k+1$ distinct vertices of $A$. Process them in any order,
-initially leaving all of $Y$ unmarked.
+Both sets have at least $k+2$ members by Lemma~\ref{lem:counts}.
+Discard $k+1$ pairs as follows. Choose any remaining $\alpha\in A$.
+Among remaining $\beta\in Y$ with $p_\beta\to\alpha$, take the last
+one encountered going around the cycle from $\alpha$. If there is
+none, take any remaining $\beta\in Y$. Discard $\alpha$ and $\beta$.
 
-At $\alpha$, consider the unmarked $\beta\in Y$ with
-$p_\beta\to\alpha$. By Lemma~\ref{lem:entrance-order}, all of them
-lie on the cycle of $\alpha$. If there are any, mark the last one
-encountered in a single traversal of that cycle starting at $\alpha$.
-
-Since $|Y|\ge k+2$, some $\gamma\in Y$ is never marked. At each turn
-$p_\gamma$ misses a vertex of $U$. Indeed, either it misses $\alpha$
-itself, or $\gamma$ was eligible at that turn. In the latter case the
-marked $\beta$ comes strictly after $\gamma$, so
-Lemma~\ref{lem:entrance-order} forces $p_\gamma$ to miss $\beta$.
-
-These $k+1$ missed vertices are distinct. The chosen $\alpha$'s are
-distinct, no $\beta$ is marked twice, and $A\cap Y=\emptyset$.
-This contradicts the bound of $k$ in Lemma~\ref{lem:entrance-counts}.
+Fix a surviving $\gamma\in Y$. For every discarded pair $(\alpha,\beta)$, either $p_\gamma$ misses $\alpha$
+or $\gamma$ was eligible and preceded $\beta$ in the cyclic order.
+In the latter case $p_\gamma$ misses $\beta$ by Lemma~\ref{lem:order}.
+Since $A$ and $Y$ are disjoint, so are the discarded pairs. Thus
+$p_\gamma$ misses at least $k+1$ vertices of $U$, contradicting
+Lemma~\ref{lem:counts}.
 \end{proof}
 
 \section*{Formal verification}
 The theorem and its sharpness have been formalized in Lean~4.
-The \href{https://github.com/jbrukh/thomasse-path-conjecture/tree/version-2/lean}{Lean files}
-on the \texttt{version-2} branch of the project repository~\cite{repository}
-include a guide to the lemmas above and instructions for replaying
-the proof in the Lean kernel.
+The \href{https://github.com/jbrukh/thomasse-path-conjecture/tree/version-3/lean}{Lean files}
+in the project repository~\cite{repository} include a guide to the
+lemmas above and instructions for replaying the proof in the Lean kernel.
 
 \section*{Acknowledgment}
 The author used OpenAI's \mbox{GPT-6 Astra} and \mbox{GPT-6.2 Astra}

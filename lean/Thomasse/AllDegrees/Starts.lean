@@ -39,7 +39,9 @@ theorem pathHeads (p : Path E) (ori : Oriented E) (size : 2 ≤ p.vertices.lengt
 namespace ReturnData
 variable {T : List V} {d a : Nat} (r : ReturnData E T d a)
 
-theorem entries_nonempty (strong : Strong E T) : r.entries ≠ [] := by
+theorem nonemptyU (strong : Strong E T)
+    (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
+    r.U ≠ [] := by
   obtain ⟨x,L,eq⟩ := List.exists_cons_of_ne_nil r.reserve_info.1.2.1
   have xf : x ∈ r.F := by simp [eq]
   have xr := r.F_region xf
@@ -49,34 +51,36 @@ theorem entries_nonempty (strong : Strong E T) : r.entries ≠ [] := by
   intro empty
   have reach := alongWalk w sub (r.s.sub yw) (fun v => v ∈ r.region) xr (by
     intro v u vr ut edge
-    exact (r.region_arcs vr ut edge).resolve_right (by simp [empty]))
+    obtain ⟨_,p,last,sub,init⟩ := mem_select.mp vr
+    have arc : E p.last u := last ▸ edge
+    by_cases uw : u ∈ r.W
+    · have size := cardLE r.reserve_info.1.1 init.1
+      rw [r.reserve_info.2] at size
+      exact False.elim (List.ne_nil_of_mem (r.firstEntry cap p sub size uw arc) empty)
+    · have ue : u ∈ r.exterior := mem_select.mpr ⟨ut,uw⟩
+      exact mem_select.mpr ⟨ue,extendInitial r.reserve_info.1 r.F_exterior p sub init ue arc⟩)
   exact (mem_select.mp (mem_select.mp reach).1).2 yw
 
-/-- A longest exterior path with F initial has at most a−2 outneighbors
+/-- A longest exterior path has at most a−2 outneighbors
 on the path itself. All its other outneighbors are entrances in A. -/
 theorem entrySize (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a)
     (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
     d + 2 ≤ r.entries.length + a := by
   classical
-  obtain ⟨x,L,eq⟩ := List.exists_cons_of_ne_nil r.reserve_info.1.2.1
-  obtain ⟨_,q,_,sub,iq⟩ := mem_select.mp (r.F_region (by simp [eq] : x ∈ r.F))
-  let P := fun n => ∃ p : Path E, p.vertices ⊆ r.exterior ∧ Initial r.F p.vertices ∧
-    p.vertices.length = n
-  obtain ⟨_,⟨p,inside,ip,rfl⟩,best⟩ := maximum P r.exterior.length
-    ⟨_,cardLE q.simple sub,q,sub,iq,rfl⟩
+  let p := r.D
+  obtain ⟨inside,sizeD,best⟩ := r.outside_info
   have last := inside (by simp [Path.vertices] : p.last ∈ p.vertices)
-  have region : p.last ∈ r.region := mem_select.mpr ⟨last,p,rfl,inside,ip⟩
   obtain ⟨K,nd,size,out⟩ := deg.2 p.last (mem_select.mp last).1
   have heads (z) (hz : z ∈ K) (off : z ∉ r.entries) : z ∈ p.before ∧ E p.last z := by
     obtain ⟨zt,arc⟩ := out z hz
     have ext : z ∈ r.exterior := mem_select.mpr ⟨zt,fun zw =>
-      off (mem_select.mpr ⟨zw,p.last,region,arc⟩)⟩
+      off (mem_select.mpr ⟨r.firstEntry cap p inside sizeD zw arc,arc⟩)⟩
     have old : z ∈ p.vertices := by
       apply Classical.byContradiction
       intro fresh
       obtain ⟨w,simple,sub'⟩ := push E p.walk p.simple inside arc ext fresh
-      have limit := best _ (cardLE simple sub') ⟨⟨_,_,_,w,simple⟩,sub',initialPush ip z,rfl⟩
-      simp [Path.vertices] at limit
+      have limit := best ⟨_,_,_,w,simple⟩ sub'
+      simp [Path.vertices,p] at limit
     refine ⟨(List.mem_append.mp old).resolve_right ?_,arc⟩
     intro same
     have e : z = p.last := by simpa using same

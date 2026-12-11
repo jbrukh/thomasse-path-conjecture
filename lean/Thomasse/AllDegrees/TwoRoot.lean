@@ -43,7 +43,7 @@ theorem twoPathBound (nd : W.Nodup) (ori : Oriented E) (a3 : 3 ≤ a)
       exact List.mem_append_right _ (List.mem_append_left _ h)
     have assigned := p.next_iff.mpr used
     exact ⟨((F.image p y).mp ⟨x,assigned⟩).1,assigned⟩
-  obtain ⟨q,h,b⟩ := degreeBound nd ori a3 F ref ref.allowed [α,β] joined
+  obtain ⟨q,h,b⟩ := degreeBound nd ori (a := a) (by omega) F ref ref.allowed [α,β] joined
     (fun p => p.free_mem) (fun p => (p.blanks p.free_mem).mpr (.inr rfl))
     (fun _ => rfl) window follow
   refine ⟨q,h,?_⟩

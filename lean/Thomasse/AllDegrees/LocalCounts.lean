@@ -4,20 +4,21 @@ namespace Thomasse.AllDegrees
 universe u
 variable {V : Type u} {E : V → V → Prop}
 
-/-- The one-path form of the endpoint count with one prescribed start. -/
-theorem onePathBound {W : List V} (nd : W.Nodup) (ori : Oriented E)
-    {a : Nat} (a3 : 3 ≤ a) {root : V} (ref : OnSupport E W root a) :
+/-- The start costs one exceptional vertex only if an end can hit it. -/
+theorem fixedStartBound {W : List V} (nd : W.Nodup) (ori : Oriented E)
+    {a : Nat} (a2 : 2 ≤ a) {root : V} (ref : OnSupport E W root a)
+    (roots : List V) (hits : ∀ c : OnSupport E W root a, E c.val.path.last root → root ∈ roots) :
     ∃ c : OnSupport E W root a, (legalEnds E W root a).Reach ref (fun _ => True) c ∧
-      2*(select W (E c.val.path.last)).length + 2 ≤ W.length + a := by
+      2*(select W (E c.val.path.last)).length + 3 ≤ W.length + a + roots.length := by
   let F := legalEnds E W root a
   let ok := fun _ : OnSupport E W root a => True
   let R := F.Ends ref ok
   have endW (c : OnSupport E W root a) : F.freeEnd c ∈ W :=
     (c.property.2.1 _).mp (c.val.path_subset (by simp [Path.vertices] : c.val.path.last ∈ c.val.path.vertices))
   have window (c : OnSupport E W root a) (reach : F.Reach ref ok c) (y) (yw : y ∈ W)
-      (edge : E c.val.path.last y) (extra : ¬ F.InImage ref R y) (off : y ∉ [root]) :
+      (edge : E c.val.path.last y) (extra : ¬ F.InImage ref R y) (off : y ∉ roots) :
       ∃ A B : List V, c.val.path.vertices = A ++ y :: B ∧ (y :: B).length ≤ a := by
-    have ne : y ≠ root := by simpa using off
+    have ne : y ≠ root := fun e => off (e.symm ▸ hits c (e ▸ edge))
     have fixed := F.unchanged ref ok reach
     obtain ⟨v,old⟩ := (F.image c y).mpr ⟨yw,ne⟩
     have outside : ¬ R v := fun rv => extra ((F.imageInvariant ref fixed y).mp ⟨v,rv,old⟩)
@@ -48,12 +49,19 @@ theorem onePathBound {W : List V} (nd : W.Nodup) (ori : Oriented E)
       obtain ⟨new,rootEq,last,cs,_,cover,agree⟩ := openSpare c.val hc arc edge
       exact False.elim (release new rootEq last
         (fun D h => c.property.2.2 _ (cs.mem_iff.mpr (List.mem_cons_of_mem _ h))) cover agree)
-  obtain ⟨c,h,b⟩ := degreeBound nd ori a3 F ref ok [root] (fun c => c.val.path) endW
+  obtain ⟨c,h,b⟩ := degreeBound nd ori a2 F ref ok roots (fun c => c.val.path) endW
     (fun c => c.val.endBlank) (fun _ => rfl) window (by
       intro c _ x y _ arc
       have edge : (x,y) ∈ c.val.edges := List.mem_append_left _ arc
       exact ⟨(c.property.2.1 _).mp (c.val.edgeHeads.mem_iff.mp
         (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨_,edge,rfl⟩))),c.val.next_iff.mpr edge⟩)
+  exact ⟨c,h,b⟩
+
+theorem onePathBound {W : List V} (nd : W.Nodup) (ori : Oriented E)
+    {a : Nat} (a3 : 3 ≤ a) {root : V} (ref : OnSupport E W root a) :
+    ∃ c : OnSupport E W root a, (legalEnds E W root a).Reach ref (fun _ => True) c ∧
+      2*(select W (E c.val.path.last)).length + 2 ≤ W.length + a := by
+  obtain ⟨c,h,b⟩ := fixedStartBound nd ori (by omega) ref [root] (by simp)
   refine ⟨c,h,?_⟩
   change 2*(select W (E c.val.path.last)).length + 3 ≤ W.length+a+1 at b
   omega

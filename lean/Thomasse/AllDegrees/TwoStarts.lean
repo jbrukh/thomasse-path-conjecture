@@ -87,32 +87,4 @@ theorem shortPinStarts (p : Packing E) (K₁ K₂ : Path E) {a : Nat}
   obtain ⟨q,covered,rest⟩ := order K₂ K₁ away₂ away₁ (fun x hx hy => disjoint x hy hx) wrap from₁
   exact ⟨q, fun x => (covered x).trans (by simp [or_comm,or_left_comm,or_assoc]),rest⟩
 
-/-- If the system has a sufficiently short free path, replacing it by
-one reserved cycle yields a larger legal system and violates the ceiling. -/
-theorem ReservedSupport.pathLower {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
-    (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d)
-    (q : Packing E) (mem : ∀ x, x ∈ q.support ↔ x ∈ s.p.support)
-    (legal : q.GirthAtLeast (a+1)) :
-    s.p.support.length + a ≤ 2*d + q.path.vertices.length := by
-  obtain ⟨C,R,eq⟩ := List.exists_cons_of_ne_nil s.nonempty
-  have cf : C ∈ s.F := by simp [eq]
-  obtain ⟨cy,order⟩ := s.cycles C cf
-  obtain ⟨y,ys,he⟩ := List.exists_cons_of_ne_nil cy.2.1
-  obtain ⟨L,z,walk,nd,sub,len⟩ := rotate E cy (by simp [he] : y ∈ C)
-  let p : Path E := ⟨y,L,z,walk,nd⟩
-  have inc : p.vertices ⊆ s.F.flatten := fun _ hx => List.mem_flatten.mpr ⟨C,cf,sub hx⟩
-  let joined : Packing E := ⟨p,q.spares,q.cycles,List.pairwise_append.mpr
-    ⟨nd,(List.pairwise_append.mp q.simple).2.1,by
-      intro x hx v hv ev
-      exact s.avoids v ((mem v).mp (List.mem_append_right _ hv)) (ev ▸ inc hx)⟩⟩
-  have bound := cap joined (by
-    intro x hx
-    rcases List.mem_append.mp hx with h|h
-    · exact s.internal (inc h)
-    · exact s.sub ((mem x).mp (List.mem_append_right _ h))) legal
-  have same := cardLE s.p.simple (B := q.support) (fun {x} h => (mem x).mpr h)
-  change (p.vertices ++ q.spares.flatten).length ≤ 2*d at bound
-  simp only [Packing.support,List.length_append,Path.vertices,List.length_singleton,p] at bound same ⊢
-  omega
-
 end Thomasse.AllDegrees

@@ -92,7 +92,7 @@ theorem headsOnCycle (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a)
   let cs := A ++ B
   have perm : r.chosen.spares.Perm (C::cs) := eq ▸ List.perm_middle
   have shape := perm.flatten.mem_iff (a := α)
-  have memRest : α ∈ cs.flatten := (List.mem_append.mp (shape.mp (r.entries_spare cap xa))).resolve_left outside
+  have memRest : α ∈ cs.flatten := (List.mem_append.mp (shape.mp (r.entries_spare xa))).resolve_left outside
   have nd := (List.pairwise_append.mp r.chosen.simple).2.1
   have parts := List.pairwise_append.mp (perm.flatten.nodup_iff.mp nd)
   have inc : cs ⊆ r.chosen.spares := fun _ h => perm.mem_iff.mpr (List.mem_cons_of_mem _ h)

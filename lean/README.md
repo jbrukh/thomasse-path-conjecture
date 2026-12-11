@@ -1,4 +1,4 @@
-# Lean verification of version 2
+# Lean verification of version 3
 
 [An elementary proof of Thomassé’s directed path conjecture](https://arxiv.org/abs/2612.09406) by Jake Brukhman
 
@@ -18,22 +18,26 @@ The script builds the project with warnings treated as errors, checks for proof 
 
 ## Guide to the manuscript
 
-| Section | Formal argument |
+This directory verifies the shorter argument in the [version 3 manuscript](../main.tex). The theorem and sharpness statements are unchanged from [version 2](https://github.com/jbrukh/thomasse-path-conjecture/tree/v2).
+
+| Manuscript | Lean proof |
 | --- | --- |
-| 1. Introduction | [Graph definitions](Thomasse/Basic.lean), [finite statement](Thomasse/AllDegrees/GraphStatement.lean) and [sharpness](Thomasse/AllDegrees/Sharpness.lean) |
-| 2. Switches and endpoints | [Reachability, pairing and cardinality](Thomasse/AllDegrees/Endpoints.lean), [switches](Thomasse/AllDegrees/Switches.lean), [large support](Thomasse/AllDegrees/LargeSystem.lean) and [decomposition into paths and cycles](Thomasse/AllDegrees/Orbits.lean) |
-| 3. Fixing the shortest cycles | [Strong subgraph](Thomasse/Reduction.lean), [choice of a](Thomasse/AllDegrees/Extremal.lean) and [maximizing W](Thomasse/AllDegrees/Support.lean) |
-| 4. A return to a fixed prefix | [Shared degree count](Thomasse/AllDegrees/Bound.lean), [Lemma 5, one-path bound](Thomasse/AllDegrees/LocalCounts.lean) and [Lemma 6, return arc](Thomasse/AllDegrees/Return.lean) |
-| 5. Entering the remaining cycles | [Access from F](Thomasse/AllDegrees/Access.lean), [common ends and entrance sizes](Thomasse/AllDegrees/Starts.lean), [disjointness](Thomasse/AllDegrees/CommonRoot.lean) and [predecessor degrees](Thomasse/AllDegrees/Predecessors.lean) |
-| 6. Switches on two paths | [Fixed end](Thomasse/AllDegrees/Pinned.lean), [suffix transfers](Thomasse/AllDegrees/PinMoves.lean) and [Lemma 9, two-path bound](Thomasse/AllDegrees/TwoRoot.lean) |
-| 7. Counting the missing arcs | [Order of entrances](Thomasse/AllDegrees/CycleCuts.lean), [last eligible exit and marking](Thomasse/AllDegrees/Marking.lean) and [conclusion](Thomasse/AllDegrees/Main.lean) |
+| §2. Switches and endpoints | [Configurations](Thomasse/AllDegrees/Configurations.lean), [switches](Thomasse/AllDegrees/Switches.lean) and the [pairing of ends and targets](Thomasse/AllDegrees/Endpoints.lean) |
+| Lemma 2. Endpoint bound | [The count](Thomasse/AllDegrees/Bound.lean) and [the fixed-start form](Thomasse/AllDegrees/LocalCounts.lean) |
+| §3. Large configurations and the choice of $W$ | [Existence and threshold](Thomasse/AllDegrees/Large.lean) and [closure on $W$](Thomasse/AllDegrees/Support.lean) |
+| Lemma 3. Return arc | [The cycle bound and the single application of the endpoint bound after trimming](Thomasse/AllDegrees/Return.lean) |
+| §4. Two ways into the cycles | [A single longest exterior path $D$ and its first entry into $W$](Thomasse/AllDegrees/Access.lean) |
+| Lemma 4. Entrance counts | [Sizes of the two neighborhoods](Thomasse/AllDegrees/Starts.lean) and [missing arcs at cycle predecessors](Thomasse/AllDegrees/Predecessors.lean) |
+| Lemma 5. Common ends | [Common ends](Thomasse/AllDegrees/Starts.lean) and [disjointness](Thomasse/AllDegrees/CommonRoot.lean) |
+| §5. Lemma 6. Order of the entrances | [The two segments](Thomasse/AllDegrees/Pinned.lean), [the exchange of starts](Thomasse/AllDegrees/PinMoves.lean), [the count on their concatenation](Thomasse/AllDegrees/TwoRoot.lean) and [the cyclic order](Thomasse/AllDegrees/CycleCuts.lean) |
+| Final pairing | [One missed vertex per discarded pair](Thomasse/AllDegrees/Marking.lean) and [the conclusion](Thomasse/AllDegrees/Main.lean) |
 
-Lemma 5 is `onePathBound` in [LocalCounts.lean](Thomasse/AllDegrees/LocalCounts.lean). It writes the bound as $2d_S(h)+2\le |S|+a$. The proof of the return arc uses it first on $W$ and then on $T\cup\{s\}$. Lemmas 5 and 9 both use `degreeBound` in [Bound.lean](Thomasse/AllDegrees/Bound.lean).
+### How to read the proof terms
 
-## Notation
+A `Packing` is the path and disjoint cycles of Definition 1. The cycle list is `spares`. The proof of `degreeBound` counts positions on a path. Its parameter `roots` is empty for the opening argument with $a=2$, contains one start for the return arc and common-end arguments, and contains both starts for the last count. The result is written as $2d_S(h)+3\le |S|+a+|\mathrm{roots}|$.
 
-A `Packing` is a one-path configuration. The list `spares` contains its cycles. A `Pinned` configuration has a second path with a fixed end. In `ReturnData`, `entries` and `exits` denote the manuscript’s sets $A$ and $Y$. The field `k` stores the prefix order $|I|$ and `b` stores $|T|-|U|$. The final marking proof writes the paper’s $k=d-a$ directly as `d-a`.
+In `ReturnData`, the formal field `k` is $|W|-b$ and the formal field `b` is $b-|U|$, where the manuscript uses $b=2d-a$. The manuscript's $k=d-a$ appears directly as `d-a` in the last argument. The sets `entries` and `exits` are the outneighbors in $U$ of the ends of $D$ and $P$, respectively.
 
-The manuscript uses paths beginning with an opening of $F$. Lean allows any initial ordering along a path that traverses exactly the vertices of $F$ first. Opening the directed cycle to end at the last vertex of that initial block gives the same entrance.
+Lean stores $KH$ as its two segments in `Pinned`, with a proof of the joining arc. The path used by the count is `Pinned.joined`. The fixed vertex is the end of $K$. The switch into $M$ in $(LM)H$ is `Pinned.transferSuffix`. Its new initial segment is $HM$. The final induction in `marking` removes one vertex on each side at every step, including when no predecessor hits the chosen entrance.
 
-The [replay script](ReplayAllDegrees.lean) checks the dependency chain from the public graph statement. [Audit.lean](Thomasse/AllDegrees/Audit.lean) lists the main declarations and axiom checks. These checks apply to the formal statements and their proofs. The correspondence to the mathematical prose is documented above.
+The [replay script](ReplayAllDegrees.lean) checks that the public graph theorem depends on these arguments. [Audit.lean](Thomasse/AllDegrees/Audit.lean) lists the main declarations and axiom checks. Lean checks the formal proofs. This guide explains their correspondence with the manuscript.

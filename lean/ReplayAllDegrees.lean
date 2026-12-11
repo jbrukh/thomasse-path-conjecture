@@ -17,6 +17,9 @@ private partial def visit (env : Environment) (n : Name) (seen : NameSet) : Name
 private def checkRoute (env : Environment) : IO Unit := do
   let used := visit env `Thomasse.AllDegrees.GraphStatement.statement {}
   let required := #[`Thomasse.AllDegrees.thomasse, `Thomasse.AllDegrees.largePacking,
+                    `Thomasse.AllDegrees.ReservedSupport.cycleCap,
+                    `Thomasse.AllDegrees.fixedStartBound, `Thomasse.AllDegrees.ReturnData.existsOutside,
+                    `Thomasse.AllDegrees.ReturnData.firstEntry, `Thomasse.AllDegrees.ReturnData.nonemptyU,
                     `Thomasse.AllDegrees.reserveCycles, `Thomasse.AllDegrees.degreeBound,
                     `Thomasse.AllDegrees.onePathBound, `Thomasse.AllDegrees.buildReturn,
                     `Thomasse.AllDegrees.ReturnData.entrySize, `Thomasse.AllDegrees.ReturnData.exitSize,
@@ -29,7 +32,7 @@ private def checkRoute (env : Environment) : IO Unit := do
                     `Thomasse.AllDegrees.ReturnData.markingContradiction]
   for n in required do
     unless used.contains n do throw (IO.userError s!"Proof dependency missing: {n}")
-  IO.println s!"Checked {required.size} dependencies of the version 2 graph theorem."
+  IO.println s!"Checked {required.size} dependencies of the shortened graph theorem."
 
 /-- Recheck the project modules for the theorem, sharpness and the separate
 graph-statement check. Replay each module against its own imports so

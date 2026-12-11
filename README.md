@@ -2,7 +2,7 @@
 
 Jake Brukhman · [arXiv preprint, 2612.09406](https://arxiv.org/abs/2612.09406) · [First posted version](https://arxiv.org/abs/2612.09406v1)
 
-This is the official **version 2** branch. It contains the [revised manuscript](main.tex) and its [Lean 4 proof](lean/README.md). The arXiv links above refer to the publicly posted preprint.
+**Version 3 · 11 December 2026** includes the [revised manuscript](main.tex) and its [Lean 4 proof](lean/README.md). The arXiv links above refer to the posted preprint. [Version 2](https://github.com/jbrukh/thomasse-path-conjecture/tree/v2) remains available.
 
 ## The theorem
 
@@ -10,9 +10,9 @@ Every finite nonempty oriented graph of minimum outdegree at least $d\ge 1$ cont
 
 The bound is sharp. Place $2d+1$ vertices in a circle and direct an arc from each vertex to the next $d$ vertices clockwise. The path in clockwise order visits every vertex, so no longer path is possible.
 
-## What changed in version 2
+## What changed in version 3
 
-The proof counts reachable path ends with one or two starts. Keeping a prefix fixed forces a return arc. The last step marks entrances in cyclic order and finds a single vertex that misses too many vertices of the remaining cycles. This replaces the interval count in the [first version](https://arxiv.org/abs/2612.09406v1).
+The proof now has five lemmas. A single endpoint count gives a large configuration, forces a return arc after trimming the path, and controls the cyclic order of the entrances. The two entrance sets are the outneighbors of two path ends on the remaining cycles. In the final step, each discarded pair forces a different missing arc from the same vertex.
 
 ## Reading and checking the proof
 

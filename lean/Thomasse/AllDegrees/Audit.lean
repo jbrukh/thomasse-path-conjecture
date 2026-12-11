@@ -23,13 +23,12 @@ open Thomasse.AllDegrees
 #print axioms EndFamily.pairing
 #print axioms EndFamily.imageInvariant
 #print axioms EndFamily.pairSize
-#print axioms largeSystem
-#print axioms cyclePartition
+#print axioms fixedStartBound
 #print axioms largePacking
 #print axioms criticalThreshold
 #print axioms reserveCycles
+#print axioms ReservedSupport.cycleCap
 #print axioms ReservedSupport.pathLower
-#print axioms ReservedSupport.noCover
 #print axioms cutCycle
 #print axioms openSpare
 #print axioms detachSuffix
@@ -37,6 +36,9 @@ open Thomasse.AllDegrees
 #print axioms degreeBound
 #print axioms onePathBound
 #print axioms buildReturn
+#print axioms ReturnData.existsOutside
+#print axioms ReturnData.firstEntry
+#print axioms ReturnData.nonemptyU
 #print axioms ReturnData.entrySize
 #print axioms ReturnData.exitSize
 #print axioms ReturnData.commonHeads

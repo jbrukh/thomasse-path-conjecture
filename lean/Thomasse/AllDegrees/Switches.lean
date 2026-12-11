@@ -146,4 +146,22 @@ theorem openSpare (p : Packing E) {C : List V} (hc : C ∈ p.spares) {v y : V}
     change (x,t) ∈ np.edges ++ spareEdges cs ↔ (x,t) ∈ p.path.edges ++ spareEdges p.spares
     simp [np,rest,head,xw,changed,or_assoc]
 
+theorem Packing.endBlank (p : Packing E) : p.next p.path.last = none := by
+  cases h : p.next p.path.last with
+  | none => rfl
+  | some y =>
+    have no := (List.nodup_cons.mp (p.edgeTails.nodup_iff.mpr p.simple)).1
+    exact False.elim (no (List.mem_map.mpr ⟨_,p.next_iff.mp h,rfl⟩))
+
+theorem Path.rootList (p : Path E) : p.vertices = p.first :: p.edges.map Prod.snd := by
+  have h := heads_steps p.before p.last
+  rw [walkHead p.walk] at h
+  exact h.symm
+
+abbrev OnSupport (E : V → V → Prop) (W : List V) (root : V) (a : Nat) :=
+  {p : Packing E // p.path.first = root ∧ (∀ x, x ∈ p.support ↔ x ∈ W) ∧ p.GirthAtLeast (a+1)}
+
+noncomputable def legalEnds (E : V → V → Prop) (W : List V) (root : V) (a : Nat) :
+    EndFamily V (OnSupport E W root a) := packingFamily E W root (fun p => p.GirthAtLeast (a+1))
+
 end Thomasse.AllDegrees

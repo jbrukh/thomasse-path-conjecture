@@ -1,4 +1,4 @@
-import Thomasse.AllDegrees.LocalCounts
+import Thomasse.AllDegrees.Large
 
 namespace Thomasse.AllDegrees
 universe u
@@ -74,6 +74,19 @@ theorem ReservedSupport.cycleCap {T : List V} {d a : Nat} (s : ReservedSupport E
   simp only [q,Packing.support,p,Path.vertices,List.length_append,List.length_singleton] at bound
   omega
 
+/-- The cycle bound leaves at least |W| - (2d-a) vertices on the path. -/
+theorem ReservedSupport.pathLower {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
+    (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d)
+    (q : Packing E) (mem : ∀ x, x ∈ q.support ↔ x ∈ s.p.support)
+    (legal : q.GirthAtLeast (a+1)) :
+    s.p.support.length + a ≤ 2*d + q.path.vertices.length := by
+  have bound := s.cycleCap cap q.spares q.cycles (List.pairwise_append.mp q.simple).2.1
+    (fun {x} h => (mem x).mp (List.mem_append_right _ h)) legal
+  have same : s.p.support.length ≤ q.support.length :=
+    cardLE s.p.simple (B := q.support) fun {x} h => (mem x).mpr h
+  rw [show q.support = q.path.vertices ++ q.spares.flatten from rfl,List.length_append] at same
+  omega
+
 /-- Keep all but the last vertex of a prefix outside the rearranged
 support. The local degree bound forces a return into these fixed vertices. -/
 theorem buildReturn {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
@@ -82,24 +95,12 @@ theorem buildReturn {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
     Nonempty (ReturnData E T d a) := by
   classical
   let W := s.p.support
-  let ref : OnSupport E W s.p.path.first a := ⟨s.p,rfl,fun _ => Iff.rfl,s.legal⟩
-  obtain ⟨c,_,small⟩ := onePathBound s.p.simple ori a3 ref
-  have width : 2*d+2 ≤ W.length+a := by
-    have endW := (c.property.2.1 _).mp (c.val.path_subset
-      (by simp [Path.vertices] : c.val.path.last ∈ c.val.path.vertices))
-    obtain ⟨L,n,h,out⟩ := deg.2 _ (s.sub endW)
-    have lower := cardLE n (B := select W (E c.val.path.last)) (by
-      intro y hy
-      obtain ⟨yt,edge⟩ := out y hy
-      exact mem_select.mpr ⟨s.confined _ c.property.2.1 c.property.2.2 y yt edge,edge⟩)
-    change 2*(select W (E c.val.path.last)).length+2 ≤ W.length+a at small
-    omega
+  -- Trim just enough vertices from the path to leave at most 2*d-a+1.
   let k := W.length+a-2*d
-  have kGood : 2 ≤ k := by dsimp [k]; omega
-  have kExact : k+2*d = W.length+a := by dsimp [k]; omega
   have plen : k ≤ s.p.path.vertices.length := by
     have h := s.pathLower cap s.p (fun _ => Iff.rfl) s.legal
     change W.length+a ≤ _ at h
+    dsimp [k]
     omega
   let A := s.p.path.before.take (k-1)
   let D := s.p.path.before.drop (k-1)
@@ -117,7 +118,7 @@ theorem buildReturn {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
   let short : OnSupport E S t a := ⟨q,rfl,fun _ => Iff.rfl,s.legal⟩
   obtain ⟨u,_,low⟩ := onePathBound parts.2.1 ori a3 short
   have sl : W.length = A.length+S.length := by rw [ws,List.length_append]
-  have few : (select S (E u.val.path.last)).length < d := by omega
+  have few : (select S (E u.val.path.last)).length < d := by dsimp [k] at al; omega
   have simple : (A ++ u.val.support).Nodup := List.pairwise_append.mpr
     ⟨parts.1,u.val.simple,fun x hx y hy => parts.2.2 x hx y ((u.property.2.1 y).mp hy)⟩
   have walk : Walk E s.p.path.first (A ++ u.val.path.before) u.val.path.last :=
@@ -151,6 +152,9 @@ theorem buildReturn {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
     rw [ws] at yw
     exact mem_select.mpr ⟨(List.mem_append.mp yw).resolve_left (fun m => no ⟨y,m,edge⟩),edge⟩
   obtain ⟨v,va,ve⟩ := back
+  -- The forced return certifies that at least one vertex was trimmed.
+  have kGood : 2 ≤ k := by have lt := List.idxOf_lt_length va; omega
+  have kExact : k+2*d = W.length+a := by dsimp [k] at kGood ⊢; omega
   have vp : v ∈ path.vertices := pm ▸ List.mem_append_left _ va
   obtain ⟨y,yp,ye,earliest⟩ := firstHead (P := path.vertices) (E path.last) ⟨v,vp,ve⟩
   have early : path.vertices.idxOf y + 1 < k := by

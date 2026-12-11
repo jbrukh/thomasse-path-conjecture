@@ -16,19 +16,10 @@ theorem indexAtCut (p : Path E) {v y : V} (c : Cut p v y) [DecidableEq V] :
 namespace ReturnData
 variable {T : List V} {d a : Nat} (r : ReturnData E T d a)
 
-theorem closeLongImpossible (ori : Oriented E) (deg : MinOut E T d) (p : Packing E)
-    (mem : ∀ x, x ∈ p.support ↔ x ∈ r.W) (legal : p.GirthAtLeast (a+1))
-    (long : a < p.path.vertices.length) (edge : E p.path.last p.path.first) : False := by
-  exact r.s.noCover ori deg (p.path.vertices :: p.spares) p.simple (by
-    intro C hc
-    exact (List.mem_cons.mp hc).elim (fun h => h ▸ p.path.close edge) (p.cycles _)) (by
-    intro C hc
-    exact (List.mem_cons.mp hc).elim (fun h => h ▸ long) (legal _)) mem
-
 /-- Opening the cycle just before an exit exposes a vertex v that cannot
 send to any of the first k positions of the old free path. -/
 theorem predecessorMisses {C : List V} (hc : C ∈ r.chosen.spares) {v y : V}
-    (assigned : (v,y) ∈ cycleEdges C) (exit : y ∈ r.exits) (ori : Oriented E) (deg : MinOut E T d)
+    (assigned : (v,y) ∈ cycleEdges C) (exit : y ∈ r.exits)
     (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
     (∀ z ∈ T, E v z → z ∈ r.W) ∧
       ∀ z ∈ r.chosen.path.vertices.take r.k, ¬ E v z := by
@@ -44,7 +35,17 @@ theorem predecessorMisses {C : List V} (hc : C ∈ r.chosen.spares) {v y : V}
   have on : z ∈ q.path.vertices := ext ▸ List.mem_append_left _ zp
   have e : E q.path.last z := last ▸ edge
   by_cases atRoot : z = q.path.first
-  · exact r.closeLongImpossible ori deg q covers legal (by omega) (atRoot ▸ e)
+  · have closed := q.path.close (atRoot ▸ e)
+    have limit := r.s.cycleCap cap (q.path.vertices :: q.spares)
+      (fun D h => (List.mem_cons.mp h).elim (fun e => e ▸ closed) (q.cycles _))
+      q.simple (fun {x} h => (covers x).mp h)
+      (fun D h => (List.mem_cons.mp h).elim (fun e => e ▸ (by omega : a+1 ≤ q.path.vertices.length)) (legal _))
+    change q.support.length + a ≤ 2*d at limit
+    have total := cardLE r.s.p.simple (B := q.support) (fun {x} h => (covers x).mpr h)
+    change r.s.p.support.length ≤ q.support.length at total
+    have width := r.k_eq
+    have pos := r.k_large
+    omega
   have predecessor : z ∈ q.path.edges.map Prod.snd := by
     rw [q.path.rootList] at on
     exact (List.mem_cons.mp on).resolve_left atRoot
@@ -77,10 +78,10 @@ theorem predecessorMisses {C : List V} (hc : C ∈ r.chosen.spares) {v y : V}
   omega
 
 theorem predecessorDegree {C : List V} (hc : C ∈ r.chosen.spares) {v y : V}
-    (assigned : (v,y) ∈ cycleEdges C) (exit : y ∈ r.exits) (ori : Oriented E) (deg : MinOut E T d)
+    (assigned : (v,y) ∈ cycleEdges C) (exit : y ∈ r.exits) (deg : MinOut E T d)
     (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
     d ≤ (select r.U (E v)).length + r.b := by
-  obtain ⟨inside,miss⟩ := r.predecessorMisses hc assigned exit ori deg cap
+  obtain ⟨inside,miss⟩ := r.predecessorMisses hc assigned exit cap
   have vc : v ∈ C := tails_cycleEdges C ▸ (List.mem_map.mpr ⟨(v,y),assigned,rfl⟩)
   have vw := (r.same v).mp (r.chosen.cycle_subset hc vc)
   obtain ⟨L,nd,large,out⟩ := deg.2 v (r.s.sub vw)

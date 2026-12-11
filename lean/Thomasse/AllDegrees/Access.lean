@@ -54,7 +54,6 @@ noncomputable def exterior := select T (fun v => v ∉ r.W)
 noncomputable def region := select r.exterior (fun v => ∃ p : Path E,
   p.last = v ∧ p.vertices ⊆ r.exterior ∧ Initial r.F p.vertices)
 
-noncomputable def entries := select r.W (fun v => ∃ x ∈ r.region, E x v)
 noncomputable def exits := select r.U (E r.chosen.path.last)
 
 theorem reserve_info : Cycle E r.F ∧ r.F.length = a :=
@@ -71,13 +70,31 @@ theorem F_region : r.F ⊆ r.region := by
   exact mem_select.mpr ⟨r.F_exterior xf,⟨z,L,x,w,nd⟩,rfl,
     fun _ h => r.F_exterior (sub h),initialSelf sub all⟩
 
-theorem region_arcs {x y : V} (xr : x ∈ r.region) (yt : y ∈ T) (edge : E x y) :
-    y ∈ r.region ∨ y ∈ r.entries := by
-  by_cases yw : y ∈ r.W
-  · exact .inr (mem_select.mpr ⟨yw,x,xr,edge⟩)
-  · have ye : y ∈ r.exterior := mem_select.mpr ⟨yt,yw⟩
-    obtain ⟨_,p,last,sub,init⟩ := mem_select.mp xr
-    exact .inl (mem_select.mpr ⟨ye,extendInitial r.reserve_info.1 r.F_exterior p sub init ye (last ▸ edge)⟩)
+/-- Fix one longest path outside W. Its order is at least a by opening F. -/
+theorem existsOutside :
+    ∃ D : Path E, D.vertices ⊆ r.exterior ∧ a ≤ D.vertices.length ∧
+      ∀ q : Path E, q.vertices ⊆ r.exterior → q.vertices.length ≤ D.vertices.length := by
+  obtain ⟨x,L,eq⟩ := List.exists_cons_of_ne_nil r.reserve_info.1.2.1
+  obtain ⟨_,q,_,sub,iq⟩ := mem_select.mp (r.F_region (by simp [eq] : x ∈ r.F))
+  let P := fun n => ∃ p : Path E, p.vertices ⊆ r.exterior ∧ p.vertices.length = n
+  obtain ⟨_,⟨p,inside,rfl⟩,best⟩ := maximum P r.exterior.length
+    ⟨_,cardLE q.simple sub,q,sub,rfl⟩
+  have longest (z : Path E) (h : z.vertices ⊆ r.exterior) :=
+    best _ (cardLE z.simple h) ⟨z,h,rfl⟩
+  refine ⟨p,inside,?_,longest⟩
+  rw [← r.reserve_info.2]
+  exact Nat.le_trans (cardLE r.reserve_info.1.1 iq.1) (longest q sub)
+
+noncomputable def D := Classical.choose r.existsOutside
+
+theorem outside_info : r.D.vertices ⊆ r.exterior ∧ a ≤ r.D.vertices.length ∧
+    ∀ q : Path E, q.vertices ⊆ r.exterior → q.vertices.length ≤ r.D.vertices.length :=
+  Classical.choose_spec r.existsOutside
+
+/-- Both entrance sets are simply neighborhoods of particular path ends in U. -/
+noncomputable def entries := select r.U (E r.D.last)
+
+theorem entries_spare : r.entries ⊆ r.U := fun _ h => (mem_select.mp h).1
 
 theorem inW {x : V} : x ∈ r.W ↔ x ∈ r.chosen.path.vertices ∨ x ∈ r.U := by
   unfold W
@@ -86,11 +103,7 @@ theorem inW {x : V} : x ∈ r.W ↔ x ∈ r.chosen.path.vertices ∨ x ∈ r.U :
 
 theorem entryPath {v : V} (entry : v ∈ r.entries) :
     ∃ p : Path E, p.vertices ⊆ r.exterior ∧ a ≤ p.vertices.length ∧ E p.last v := by
-  obtain ⟨_,x,xr,edge⟩ := mem_select.mp entry
-  obtain ⟨_,p,last,sub,init⟩ := mem_select.mp xr
-  have size := cardLE r.reserve_info.1.1 init.1
-  rw [r.reserve_info.2] at size
-  exact ⟨p,sub,size,last ▸ edge⟩
+  exact ⟨r.D,r.outside_info.1,r.outside_info.2.1,(mem_select.mp entry).2⟩
 
 theorem fromFreePath {x : V} (hx : x ∈ r.chosen.path.vertices) :
     ∃ q : Path E, q.first = x ∧ q.vertices ⊆ r.chosen.path.vertices ∧
@@ -119,14 +132,11 @@ theorem withSpares (p : Path E) (inside : p.vertices ⊆ T)
       (fun h => r.s.sub ((r.inW).mpr (.inr h)))) r.legal
   simpa [combined,Packing.support,U] using bound
 
-/-- A vertex reached from the reserved cycle cannot enter the free path:
-opening the return cycle after that entry would exceed the legal ceiling. -/
-theorem entries_spare
-    (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
-    r.entries ⊆ r.U := by
-  intro x xa
-  obtain ⟨p,pe,ps,edge⟩ := r.entryPath xa
-  have xw := (mem_select.mp xa).1
+/-- On first entering W, a path of order at least a must enter U. -/
+theorem firstEntry
+    (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d)
+    (p : Path E) (pe : p.vertices ⊆ r.exterior) (ps : a ≤ p.vertices.length)
+    {x : V} (xw : x ∈ r.W) (edge : E p.last x) : x ∈ r.U := by
   rcases r.inW.mp xw with xp|xu
   · obtain ⟨q,root,sub,qs⟩ := r.fromFreePath xp
     let path := p.append q (root ▸ edge) (fun v pv qv =>

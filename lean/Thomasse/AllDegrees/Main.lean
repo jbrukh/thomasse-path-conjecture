@@ -16,8 +16,8 @@ theorem thomasse (ori : Oriented E) {T : List V} {d : Nat} (_positive : 0 < d)
   obtain ⟨a,lo,large,cap⟩ := criticalThreshold ori degree fail
   obtain ⟨s⟩ := reserveCycles large cap
   obtain ⟨r⟩ := buildReturn s ori degree lo cap
-  obtain ⟨x,L,eq⟩ := List.exists_cons_of_ne_nil (r.entries_nonempty strong)
-  have xu := r.entries_spare cap (by simp [eq] : x ∈ r.entries)
+  obtain ⟨x,L,eq⟩ := List.exists_cons_of_ne_nil (r.nonemptyU strong cap)
+  have xu : x ∈ r.U := by simp [eq]
   obtain ⟨C,hc,_⟩ := List.mem_flatten.mp xu
   have largeC := r.legal C hc
   have count := cardLE (r.chosen.cycles _ hc).1 (B := r.U)

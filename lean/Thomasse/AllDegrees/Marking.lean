@@ -4,9 +4,8 @@ namespace Thomasse.AllDegrees
 universe u
 variable {V : Type u} {E : V → V → Prop}
 
-/-- At one turn we either miss the entry itself, or we miss the last
-eligible exit. Removing the latter from the available exits prevents
-counting any missing arc twice. -/
+/-- Delete one pair at each step. The predecessor of each surviving exit
+misses at least one of the two deleted vertices. -/
 theorem marking (A Y : List V) (p : V → V)
     (separate : ∀ x ∈ A, x ∉ Y)
     (last : ∀ x ∈ A, ∀ L : List V, L ⊆ Y → (∃ y ∈ L, E (p y) x) →
@@ -24,36 +23,34 @@ theorem marking (A Y : List V) (p : V → V)
     have xa := xs (List.mem_cons_self ..)
     obtain ⟨fresh,nd⟩ := List.nodup_cons.mp nx
     have tail : X ⊆ A := fun _ h => xs (List.mem_cons_of_mem _ h)
-    obtain ⟨L',sub,nd',size,choice⟩ :
-        ∃ L' : List V, L' ⊆ L ∧ L'.Nodup ∧ X.length < L'.length ∧
-          ∀ z ∈ L', ∃ t ∈ (x :: X) ++ L, t ∉ X ++ L' ∧ ¬ E (p z) t := by
+    obtain ⟨y,yl,hy⟩ : ∃ y ∈ L, ∀ z ∈ L, z ≠ y → E (p z) x → ¬ E (p z) y := by
       by_cases hit : ∃ y ∈ L, E (p y) x
-      · obtain ⟨y,yl,hy⟩ := last x xa L ls hit
-        refine ⟨L.erase y,fun _ h => List.mem_of_mem_erase h,nl.erase _,?_,?_⟩
-        · rw [List.length_erase_of_mem yl]
-          simp only [List.length_cons] at room
-          omega
-        intro z hz
-        have off := nl.not_mem_erase (a := y)
-        by_cases edge : E (p z) x
-        · exact ⟨y,List.mem_append_right _ yl,fun h =>
-            (List.mem_append.mp h).elim (fun a => separate _ (tail a) (ls yl)) off,
-            hy z (List.mem_of_mem_erase hz) (fun e => off (e ▸ hz)) edge⟩
-        · exact ⟨x,by simp,fun h => (List.mem_append.mp h).elim fresh
-            (fun u => separate x xa (ls (List.mem_of_mem_erase u))),edge⟩
-      · refine ⟨L,List.Subset.refl _,nl,by simp only [List.length_cons] at room; omega,?_⟩
-        intro z hz
-        exact ⟨x,by simp,fun h => (List.mem_append.mp h).elim fresh
-          (fun u => separate x xa (ls u)),fun e => hit ⟨z,hz,e⟩⟩
-    obtain ⟨z,hz,M,nm,ms,count,miss⟩ := ih L' nd nd' tail (fun _ h => ls (sub h)) size
-    obtain ⟨t,ht,off,no⟩ := choice z hz
-    refine ⟨z,sub hz,t::M,List.nodup_cons.mpr ⟨fun h => off (ms h),nm⟩,?_,
+      · exact last x xa L ls hit
+      obtain ⟨y,T,eq⟩ := List.exists_cons_of_ne_nil (List.length_pos_iff.mp (by omega : 0 < L.length))
+      exact ⟨y,by simp [eq],fun z hz _ e => False.elim (hit ⟨z,hz,e⟩)⟩
+    have size : X.length < (L.erase y).length := by
+      rw [List.length_erase_of_mem yl]
+      simp only [List.length_cons] at room
+      omega
+    obtain ⟨z,hz,M,nm,ms,count,miss⟩ :=
+      ih (L.erase y) nd (nl.erase y) tail (fun _ h => ls (List.mem_of_mem_erase h)) size
+    have zl := List.mem_of_mem_erase hz
+    obtain ⟨t,ht,off,no⟩ :
+        ∃ t ∈ (x :: X) ++ L, t ∉ X ++ L.erase y ∧ ¬ E (p z) t := by
+      by_cases edge : E (p z) x
+      · have off := nl.not_mem_erase (a := y)
+        exact ⟨y,List.mem_append_right _ yl,fun h =>
+          (List.mem_append.mp h).elim (fun a => separate _ (tail a) (ls yl)) off,
+          hy z zl (fun e => off (e ▸ hz)) edge⟩
+      · exact ⟨x,by simp,fun h => (List.mem_append.mp h).elim fresh
+          (fun u => separate x xa (ls (List.mem_of_mem_erase u))),edge⟩
+    refine ⟨z,zl,t::M,List.nodup_cons.mpr ⟨fun h => off (ms h),nm⟩,?_,
       Nat.succ_le_succ count,?_⟩
     · intro u hu
       rcases List.mem_cons.mp hu with rfl|h
       · exact ht
       exact List.mem_append.mpr ((List.mem_append.mp (ms h)).imp
-        (List.mem_cons_of_mem _) (fun h => sub h))
+        (List.mem_cons_of_mem _) (fun h => List.mem_of_mem_erase h))
     · intro u hu
       rcases List.mem_cons.mp hu with rfl|h
       · exact no
@@ -98,7 +95,7 @@ theorem lastEligible (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a)
     (α : V) (xa : α ∈ r.entries) (L : List V) (ls : L ⊆ r.exits)
     (hit : ∃ y ∈ L, E (p y) α) :
     ∃ y ∈ L, ∀ z ∈ L, z ≠ y → E (p z) α → ¬ E (p z) y := by
-  obtain ⟨C,hc,ac⟩ := List.mem_flatten.mp (r.entries_spare cap xa)
+  obtain ⟨C,hc,ac⟩ := List.mem_flatten.mp (r.entries_spare xa)
   have cy := r.chosen.cycles _ hc
   have npos := List.length_pos_iff.mpr cy.2.1
   obtain ⟨l,lo,_,al⟩ := cyc_surj (x0 := α) npos ac C.length
@@ -147,7 +144,7 @@ theorem markingContradiction (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤
   let X := r.entries.take (d-a+1)
   have size : X.length = d-a+1 := by rw [List.length_take]; omega
   have nd : r.U.Nodup := (List.pairwise_append.mp r.chosen.simple).2.1
-  have nx : r.entries.Nodup := select_nodup r.s.p.simple _
+  have nx : r.entries.Nodup := select_nodup (List.pairwise_append.mp r.chosen.simple).2.1 _
   have ny : r.exits.Nodup := select_nodup nd _
   have sub : X ⊆ r.entries := fun _ h => List.mem_of_mem_take h
   obtain ⟨z,zy,M,nm,ms,count,miss⟩ := marking r.entries r.exits p
@@ -158,10 +155,10 @@ theorem markingContradiction (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤
     intro t ht
     refine mem_select.mpr ⟨?_,miss t ht⟩
     rcases List.mem_append.mp (ms ht) with h|h
-    · exact r.entries_spare cap (sub h)
+    · exact r.entries_spare (sub h)
     exact (mem_select.mp h).1)
   obtain ⟨C,hc,h⟩ := List.mem_flatMap.mp (pred z (mem_select.mp zy).1)
-  have degree := r.predecessorDegree hc h zy ori deg cap
+  have degree := r.predecessorDegree hc h zy deg cap
   have split := select_split r.U (E (p z))
   have bound := r.spareOrder
   change r.U.length + a + r.b = 2*d at bound
