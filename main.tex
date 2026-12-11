@@ -44,33 +44,14 @@ $2d$, these moves would force more missing arcs along the remaining
 cycles than the minimum outdegree allows.
 \end{abstract}
 
-\section{Setting}
+\section{Introduction}
 
-An \emph{oriented graph} $G=(V,E)$ consists of a vertex set $V$ and a
-set $E$ of ordered pairs of distinct vertices, with at most one of
-$(u,v)$ and $(v,u)$ in $E$ for each $u\ne v$. Throughout, $V$ is finite
-and nonempty. We write $u\to v$ when $(u,v)\in E$ and say that $u$
-\emph{misses} $v$ otherwise. For $B\subseteq V$, let $d_B(u)$ count the
-\emph{outneighbors} of $u$ in $B$, that is, the vertices $v\in B$
-with $u\to v$. The \emph{outdegree} of $u$ is $d_V(u)$.
-
-A \emph{path} $P=(v_0,\ldots,v_\ell)$ is a sequence of distinct
-vertices with $v_i\to v_{i+1}$ for $0\le i<\ell$. Its \emph{start} is $v_0$
-and its \emph{end} is $v_\ell$. Its \emph{length} is the number $\ell$ of arcs,
-and its \emph{order} $|P|=\ell+1$ is the number of vertices. A single
-vertex is a path of length zero.
-A \emph{cycle} $C$ consists of $r\ge 3$ distinct vertices
-$v_0,\ldots,v_{r-1}$ in cyclic order, with an arc from each vertex to
-the next, including $v_{r-1}\to v_0$. Its length and its order $|C|$
-both equal $r$. We write $V(H)$ for the vertex set of a path or
-cycle $H$.
-
-\section{Thomass\'e's conjecture and prior work}
-
-A longest path contains every outneighbor of its end. Thus minimum
-outdegree $d$ guarantees a path of at least $d$ arcs. At Oberwolfach in
-2005, St\'ephan Thomass\'e asked whether this guarantee doubles in an
-oriented graph~\cite{thomasse}.
+In a finite nonempty digraph without loops or parallel arcs, a longest
+directed path contains every outneighbor of its last vertex. Thus
+minimum outdegree $d$ guarantees a path of at least $d$ arcs. The
+complete digraph on $d+1$ vertices, with both arcs between each pair,
+attains this bound. At Oberwolfach in 2005, St\'ephan Thomass\'e asked
+whether forbidding opposite arcs doubles the guarantee~\cite{thomasse}.
 
 \begin{theorem}[Thomass\'e's conjecture]
 For every integer $d\ge1$, every finite nonempty oriented graph of
@@ -78,27 +59,74 @@ minimum outdegree at least $d$ contains a directed path of length $2d$.
 \end{theorem}
 
 The bound is sharp. Place $2d+1$ vertices in cyclic order and draw an
-arc from each to the next $d$ vertices. Every vertex has outdegree $d$.
-Taking consecutive vertices gives a path of $2d$ arcs, and a longer
-path would require another vertex.
+arc from each to the next $d$ vertices. Every vertex has outdegree $d$,
+and the path in cyclic order uses all $2d+1$ vertices.
 
-Jackson obtained the full $2d$ bound in 1981 when every vertex also has
-at least $d$ incoming arcs~\cite{jackson}. For minimum outdegree alone,
-the Oberwolfach record attributes a $3d/2$ bound to Thomass\'e in
-2002~\cite{thomasse}. Cheng and Keevash published a proof of this
-bound in 2024~\cite{ck}. Lelarge reported the exact bound for
-$1\le d\le7$, with proofs in Rocq for $d=4,5,6,7$~\cite{lelarge,rocq}.
-For sufficiently large $d$, Ren, Xue and Yang obtained a path of length
-at least $2d-O(d\log\log d/\log d)$~\cite{rxy}.
-This paper shortens the proof in the first version of this
-preprint~\cite{brukhman}.
+\subsection*{Earlier work}
+The question appears as Problem~70 in Appendix~A of Bondy and
+Murty~\cite{bm}. At Oberwolfach, Thomass\'e also proposed a lower
+bound of $(g-1)d$ for digraphs of minimum outdegree $d$ and directed
+girth $g$, the length of a shortest directed cycle~\cite{thomasse}.
+The two bounds agree when $g=3$. Bai and Manoussakis~\cite{bai}
+gave counterexamples to the girth bound for every even $g\ge4$, and
+Cheng and Keevash~\cite{ck} extended the construction to every $g\ge4$.
+The $2d$ bound applies to oriented graphs of every girth.
 
-The proof has two counting steps. First we vary the end of a path
-while keeping the covered vertices fixed. A bound on the outdegree of
-one such end forces an arc back to a prescribed prefix. This leaves
-two ways to enter the remaining cycles. We then use the cyclic order
-of these entrances to count distinct vertices missed by a single
-vertex, contradicting the minimum outdegree.
+Jackson~\cite{jackson} proved the $2d$ bound in 1981 under the
+additional hypothesis of minimum indegree at least $d$. For minimum
+outdegree alone, the Oberwolfach record~\cite{thomasse} credits
+Thomass\'e with a $3d/2$ bound in an unpublished communication from
+2002. Cheng and Keevash~\cite{ck} published a proof in 2024.
+Lelarge~\cite[slide~28]{lelarge} reported the sharp bound for
+$1\le d\le7$. The LLM4Rocq project~\cite{rocq} gives formal proofs
+for $d=4,5,6,7$. For sufficiently large $d$, Ren, Xue and
+Yang~\cite{rxy} obtained $2d-O(d\log\log d/\log d)$ by bounding
+the loss of outdegree when a longest cycle is deleted.
+
+\subsection*{Notation}
+Throughout, $G=(V,E)$ is a finite nonempty \emph{oriented graph}.
+Its arcs are ordered pairs of distinct vertices, and no pair occurs in
+both directions. We write $u\to v$ if $(u,v)\in E$ and say that $u$
+\emph{misses} $v$ otherwise. For $B\subseteq V$, let $d_B(u)$ count
+the \emph{outneighbors} of $u$ in $B$, that is, the vertices $v\in B$
+with $u\to v$. The \emph{outdegree} of $u$ is $d_V(u)$.
+
+A \emph{path} $P=(v_0,\ldots,v_\ell)$ consists of distinct vertices
+with $v_i\to v_{i+1}$ for $0\le i<\ell$. Its \emph{start} is $v_0$
+and its \emph{end} is $v_\ell$. A single vertex is a path of length
+zero. A \emph{cycle} consists of $r\ge3$ distinct vertices in cyclic
+order with an arc from each to the next. For a path or cycle $H$,
+write $V(H)$ for its vertex set. Its \emph{length} counts arcs and
+its \emph{order} $|H|$ counts vertices. Thus $P$ has length $\ell$
+and order $\ell+1$. A cycle of length $r$ has order $r$.
+
+\subsection*{Idea of the proof}
+Suppose every path has at most $2d$ vertices. We can still cover at
+least $2d+1$ vertices by a path and disjoint cycles
+(Lemma~\ref{lem:large}). A switch changes the path end while preserving
+the set of covered vertices. Our count uses two consequences of
+orientation. Among $t$ vertices there are at most $\binom{t}{2}$ arcs,
+and the end of a nontrivial path misses its predecessor.
+
+We choose such a cover to maximize the order $a$ of a shortest cycle,
+then to maximize the number of covered vertices outside the cycles of
+order $a$. Keeping these shortest cycles in reserve, we fix a prefix
+of the path and rearrange the rest. The one-path bound
+(Lemma~\ref{lem:one-path-bound}) gives an end with fewer than $d$
+outneighbors in the part we rearrange. By maximality, all its other
+outneighbors lie on the prefix, so an arc returns there.
+
+The remaining cycles have two disjoint sets of entrances, $A$ from
+a reserved cycle and $Y$ from the path end. Put $k=d-a$. Both sets
+have at least $k+2$ vertices, yet the predecessor of each vertex of $Y$
+misses at most $k$ vertices on these cycles. Applying the same count to two
+paths (Lemma~\ref{lem:two-path-bound}) restricts the cyclic order of
+the entrances. We process $k+1$ vertices of $A$ in any order, using
+the cyclic order to mark at most one vertex of $Y$ at each step.
+Some $\gamma\in Y$ remains unmarked. Its predecessor misses a
+different vertex at each step, giving $k+1$ in all. This marking
+argument replaces the interval count in the first version of the
+paper~\cite{brukhman}.
 
 \section{Switches and endpoints}
 
@@ -276,20 +304,24 @@ within $W$ is at most $(|W|-1)/2<d$.
 
 \section{A return to a fixed prefix}
 
-We want to force an arc back into a fixed prefix of the path. By
-Lemma~\ref{lem:closed}, it suffices to find an end with fewer than $d$
-outneighbors in the part we rearrange. We first bound this number on
-an arbitrary support $S$.
+By Lemma~\ref{lem:closed}, every outneighbor of the path end lies
+in $W$. If we fix a prefix and find an end with fewer than $d$
+outneighbors among the vertices we rearrange, an arc must return
+to the prefix. The following bound tells us how many vertices to
+rearrange.
 
-Start with a one-path configuration on $S$ with start $s$ and only
-long cycles. Allow all switches that keep the cycles long. We claim
-that some reachable end $h$ satisfies
-\begin{equation}\label{eq:fixed-start}
+\begin{lemma}[One-path bound]\label{lem:one-path-bound}
+Let $a\ge3$ be an integer. Start with a one-path configuration on $S$
+in which every cycle has order greater than $a$. Allow all switches
+that preserve this condition. Then some reachable end $h$ satisfies
+\[
   2d_S(h)\le |S|+a-2.
-\end{equation}
+\]
+\end{lemma}
 
-\begin{proof}[Proof of \eqref{eq:fixed-start}]
-Put $B=Q\cup\{s\}$. The start has no predecessor, so $|B|=|R|$ by
+\begin{proof}
+Let $s$ be the start and put $B=Q\cup\{s\}$. Since $s$ has no
+predecessor, $s\notin Q$ and $|B|=|R|$ by
 Lemma~\ref{lem:endpoint}. Choose $h\in R$ minimizing $d_B(h)$.
 If $R\cap B\ne\emptyset$, averaging within $R\cap B$ gives
 $2d_B(h)\le |R\cap B|-1+2|B\setminus R|$. If $R\cap B=\emptyset$,
@@ -299,10 +331,11 @@ use $d_B(h)\le |B|$. Thus
 \]
 with equality only if $h$ sends an arc to every vertex of $B$.
 
-Let $Z$ be the outneighbors of $h$ in $S\setminus B$. On a reachable
-path ending at $h$, every $y\in Z$ lies in a suffix of order at most
-$a$. Indeed, if $y$ lay on a cycle or began a longer suffix, we could
-switch into $y$, placing it in $Q$.
+Fix a reachable configuration with end $h$. Let $Z$ be the set of
+outneighbors of $h$ in $S\setminus B$. Each $y\in Z$ lies among the
+last $a$ vertices of the path. Indeed, if $y$ lay on a cycle or began
+a suffix of order greater than $a$, we could switch into $y$, placing
+it in $Q$.
 
 Mark the vertices of $Z$ and the vertex following each member of
 $Z\cap R$. The latter marks lie in $Q$ by Lemma~\ref{lem:endpoint},
@@ -319,17 +352,20 @@ bound on $2d_B(h)$ is strict. In either case,
          &=|S|+a-2+|B|-|R|.
 \end{aligned}
 \end{equation}
-Since $|B|=|R|$, this proves \eqref{eq:fixed-start}.
+The last two terms cancel since $|B|=|R|$.
 \end{proof}
 
-Fix a cycle $F\in\mathcal C_*$ of order $a$. Apply
-\eqref{eq:fixed-start} on $W$. By Lemma~\ref{lem:closed}, every
-reachable end has at least $d$ outneighbors in $W$, so
-$|W|\ge 2d-a+2$. In any configuration on $W$ with one path and only
-long cycles, the cycles cover at most $2d-a$ vertices, since we can
-keep them and open $F$ as the path. Thus the path has a prefix $I$ of
-order $|W|-(2d-a)\ge2$. Fix such a configuration and prefix. Let $s$
-be the end of $I$ and $T=W\setminus V(I)$, so $|T|=2d-a$.
+We want to rearrange $2d-a+1$ vertices, so that the bound in
+Lemma~\ref{lem:one-path-bound} becomes $2d-1$. First apply the lemma
+with $S=W$. By Lemma~\ref{lem:closed}, every reachable end has at
+least $d$ outneighbors in $W$, so $|W|\ge 2d-a+2$.
+
+Fix a cycle $F\in\mathcal C_*$ of order $a$ and take a one-path
+configuration on $W$ with only long cycles. Its cycles cover at most
+$2d-a$ vertices, since we can keep them and open $F$ as the path.
+Its path therefore has a prefix $I$ of order $|W|-(2d-a)\ge2$.
+Let $s$ be the end of $I$ and put $T=W\setminus V(I)$. Then
+$|T|=2d-a$ and $|T\cup\{s\}|=2d-a+1$.
 
 On $T\cup\{s\}$ start with the suffix from $s$ and the same cycles.
 After any sequence of switches keeping the cycles long, reattach the
@@ -346,7 +382,8 @@ The suffix from $z$ to $h$ closes to a cycle $J$ satisfying
 \end{lemma}
 
 \begin{proof}
-By \eqref{eq:fixed-start}, some end $h$ has
+Apply Lemma~\ref{lem:one-path-bound} again, now with
+$S=T\cup\{s\}$. Some reachable end $h$ satisfies
 \[
   2d_{T\cup\{s\}}(h)\le |T|+1+a-2=2d-1.
 \]
@@ -406,7 +443,7 @@ It follows that $A\cap Y=\emptyset$. Indeed, suppose $\alpha\in A\cap Y$.
 Open its cycle at $\alpha$ and keep the other cycles on $U$. Every end
 reachable with this start and only long cycles is common, so it has at
 least $d$ outneighbors in $U$ by Lemma~\ref{lem:two-entrances}. Yet
-\eqref{eq:fixed-start} gives such an end $w$ with
+Lemma~\ref{lem:one-path-bound} gives such an end $w$ with
 $2d_U(w)\le |U|+a-2\le 2d-2$, since $|U|\le 2d-a$ by
 Lemma~\ref{lem:return}.
 
@@ -486,8 +523,10 @@ The suffix of $KH$ is $DH$, and the new path ending at $v$ is $HD$,
 of the same order. In all three cases the switch is allowed, contrary
 to $y\notin Q$.
 
-The joining arc leaves $v\notin R$, so every extra mark in the proof
-of \eqref{eq:count} still lies in $Q$. The same count gives
+We can now mark positions on $KH$ as in the proof of
+Lemma~\ref{lem:one-path-bound}. The joining arc leaves $v\notin R$,
+so every extra mark still lies in $Q$. Since $|B|=|R|+1$,
+\eqref{eq:count} gives
 \[
   2d_S(w)\le |S|+a-2+|B|-|R|=|S|+a-1. \qedhere
 \]
@@ -569,7 +608,18 @@ to help develop and check the argument, and Codex to help revise the
 manuscript and formalize the proof. The author is responsible for the
 final manuscript.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+
+\bibitem{bai}
+Y. Bai and Y. Manoussakis, \href{https://arxiv.org/abs/1805.02999}{On
+the number of vertex-disjoint cycles in digraphs}, \emph{SIAM J.
+Discrete Math.} \textbf{33} (2019), 2444--2451.
+
+\bibitem{bm}
+J. A. Bondy and U. S. R. Murty,
+\href{https://doi.org/10.1007/978-1-84628-970-5}{\emph{Graph Theory}},
+Graduate Texts in Mathematics \textbf{244}, Springer, 2008,
+Appendix~A, Problem~70, p.~589.
 
 \bibitem{brukhman}
 J. Brukhman, \href{https://arxiv.org/abs/2612.09406v1}{An elementary proof
@@ -592,7 +642,7 @@ and cycles in oriented graphs}, \emph{J. Graph Theory} \textbf{5}
 
 \bibitem{lelarge}
 M. Lelarge, \href{https://www.di.ens.fr/~lelarge/maths_ai.pdf}{Mathematics
-as an experimental science}, ENS Data Science Colloquium (2026), slide~28.
+as an experimental science}, ENS Data Science Colloquium, 29 October 2026.
 
 \bibitem{rocq}
 LLM4Rocq, \href{https://github.com/graph-theory-AI/graph-theory-rocq/blob/f76aabd6006e123be372321c41d5b6be6764f6da/digraph-theory/theories/applications/ck_path/README.md}{Directed-path cases $k=4,5,6,7$},

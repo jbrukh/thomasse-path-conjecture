@@ -20,13 +20,15 @@ The script builds the project with warnings treated as errors, checks for proof 
 
 | Section | Formal argument |
 | --- | --- |
-| 1–2. Setting and theorem | [Graph definitions](Thomasse/Basic.lean), [finite statement](Thomasse/AllDegrees/GraphStatement.lean) and [sharpness](Thomasse/AllDegrees/Sharpness.lean) |
-| 3. Switches and endpoints | [Reachability, pairing and cardinality](Thomasse/AllDegrees/Endpoints.lean), [switches](Thomasse/AllDegrees/Switches.lean), [large support](Thomasse/AllDegrees/LargeSystem.lean) and [decomposition into paths and cycles](Thomasse/AllDegrees/Orbits.lean) |
-| 4. Fixing the shortest cycles | [Strong subgraph](Thomasse/Reduction.lean), [choice of a](Thomasse/AllDegrees/Extremal.lean) and [maximizing W](Thomasse/AllDegrees/Support.lean) |
-| 5. Return to a fixed prefix | [Shared degree count](Thomasse/AllDegrees/Bound.lean), [one-path bound](Thomasse/AllDegrees/LocalCounts.lean) and [return arc](Thomasse/AllDegrees/Return.lean) |
-| 6. Entering the remaining cycles | [Access from F](Thomasse/AllDegrees/Access.lean), [common ends and entrance sizes](Thomasse/AllDegrees/Starts.lean), [disjointness](Thomasse/AllDegrees/CommonRoot.lean) and [predecessor degrees](Thomasse/AllDegrees/Predecessors.lean) |
-| 7. Switches on two paths | [Fixed end](Thomasse/AllDegrees/Pinned.lean), [suffix transfers](Thomasse/AllDegrees/PinMoves.lean) and [two-path bound](Thomasse/AllDegrees/TwoRoot.lean) |
-| 8. Counting the missing arcs | [Order of entrances](Thomasse/AllDegrees/CycleCuts.lean), [last eligible exit and marking](Thomasse/AllDegrees/Marking.lean) and [conclusion](Thomasse/AllDegrees/Main.lean) |
+| 1. Introduction | [Graph definitions](Thomasse/Basic.lean), [finite statement](Thomasse/AllDegrees/GraphStatement.lean) and [sharpness](Thomasse/AllDegrees/Sharpness.lean) |
+| 2. Switches and endpoints | [Reachability, pairing and cardinality](Thomasse/AllDegrees/Endpoints.lean), [switches](Thomasse/AllDegrees/Switches.lean), [large support](Thomasse/AllDegrees/LargeSystem.lean) and [decomposition into paths and cycles](Thomasse/AllDegrees/Orbits.lean) |
+| 3. Fixing the shortest cycles | [Strong subgraph](Thomasse/Reduction.lean), [choice of a](Thomasse/AllDegrees/Extremal.lean) and [maximizing W](Thomasse/AllDegrees/Support.lean) |
+| 4. A return to a fixed prefix | [Shared degree count](Thomasse/AllDegrees/Bound.lean), [Lemma 5, one-path bound](Thomasse/AllDegrees/LocalCounts.lean) and [Lemma 6, return arc](Thomasse/AllDegrees/Return.lean) |
+| 5. Entering the remaining cycles | [Access from F](Thomasse/AllDegrees/Access.lean), [common ends and entrance sizes](Thomasse/AllDegrees/Starts.lean), [disjointness](Thomasse/AllDegrees/CommonRoot.lean) and [predecessor degrees](Thomasse/AllDegrees/Predecessors.lean) |
+| 6. Switches on two paths | [Fixed end](Thomasse/AllDegrees/Pinned.lean), [suffix transfers](Thomasse/AllDegrees/PinMoves.lean) and [Lemma 9, two-path bound](Thomasse/AllDegrees/TwoRoot.lean) |
+| 7. Counting the missing arcs | [Order of entrances](Thomasse/AllDegrees/CycleCuts.lean), [last eligible exit and marking](Thomasse/AllDegrees/Marking.lean) and [conclusion](Thomasse/AllDegrees/Main.lean) |
+
+Lemma 5 is `onePathBound` in [LocalCounts.lean](Thomasse/AllDegrees/LocalCounts.lean). It writes the bound as $2d_S(h)+2\le |S|+a$. The proof of the return arc uses it first on $W$ and then on $T\cup\{s\}$. Lemmas 5 and 9 both use `degreeBound` in [Bound.lean](Thomasse/AllDegrees/Bound.lean).
 
 ## Notation
 
