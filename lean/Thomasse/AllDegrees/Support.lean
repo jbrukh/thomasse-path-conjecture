@@ -1,4 +1,4 @@
-import Thomasse.AllDegrees.PackingBounds
+import Thomasse.AllDegrees.Extremal
 
 namespace Thomasse.AllDegrees
 universe u
@@ -16,20 +16,7 @@ theorem selectPartition (L : List V) (P : V → Prop) :
     · simpa [select,h] using List.perm_cons_append_cons a ih
 
 namespace Packing
-
 variable (p : Packing E)
-
-/-- Number of spare cycles with order exactly a. -/
-def countAt (a : Nat) := (p.spares.filter fun C => C.length == a).length
-
-theorem legalCount {a : Nat} (long : p.GirthAtLeast (a+1)) : p.countAt a = 0 := by
-  have eq : (p.spares.filter fun C => C.length == a) = [] := by
-    apply List.filter_eq_nil_iff.mpr
-    intro C hc eq
-    have s := long C hc
-    have t : C.length = a := by simpa using eq
-    omega
-  simp [countAt,eq]
 
 /-- Adjoin disjoint cycles to the support without changing the path. -/
 def addCycles (F : List (List V)) (cycles : ∀ C ∈ F, Cycle E C)
@@ -47,6 +34,27 @@ def addCycles (F : List (List V)) (cycles : ∀ C ∈ F, Cycle E C)
 
 end Packing
 
+/-- Append a path disjoint from the entire packing, preserving its spare cycles. -/
+def Packing.postpend (p : Packing E) (q : Path E) (edge : E p.path.last q.first)
+    (apart : ∀ x ∈ q.vertices, x ∉ p.support) : Packing E where
+  path := p.path.append q edge (fun x hx h => apart x h (p.path_subset hx))
+  spares := p.spares
+  cycles := p.cycles
+  simple := by
+    rw [Path.vertices_append]
+    apply List.pairwise_append.mpr
+    refine ⟨List.pairwise_append.mpr ⟨p.path.simple,q.simple,fun x hx y hy eq => apart y hy (eq ▸ p.path_subset hx)⟩,
+      (List.pairwise_append.mp p.simple).2.1,?_⟩
+    intro x hx y hy eq
+    rcases List.mem_append.mp hx with h|h
+    · exact (List.pairwise_append.mp p.simple).2.2 x h y hy eq
+    · exact apart x h (List.mem_append_right _ (eq ▸ hy))
+
+theorem Packing.support_postpend (p : Packing E) (q : Path E) (edge apart) :
+    (p.postpend q edge apart).support.Perm (p.support ++ q.vertices) := by
+  simp only [Packing.postpend,Packing.support,Path.vertices_append,List.append_assoc]
+  exact List.Perm.append_left _ List.perm_append_comm
+
 /-- The second extremal choice. W is the support of p. The reserved
 cycles F all have order a. Every legal packing on W, for any start,
 has all the heads of its free end in W. -/
@@ -62,8 +70,6 @@ structure ReservedSupport (E : V → V → Prop) (T : List V) (d a : Nat) where
   avoids : ∀ x ∈ p.support, x ∉ F.flatten
   large : 2*d < p.support.length + F.flatten.length
   cap : p.support.length ≤ 2*d
-  minimal : ∀ q : Packing E, q.support ⊆ T → 2*d < q.support.length →
-    q.GirthAtLeast a → F.length ≤ q.countAt a
   confined : ∀ q : Packing E, (∀ x, x ∈ q.support ↔ x ∈ p.support) →
     q.GirthAtLeast (a+1) → ∀ y ∈ T, E q.path.last y → y ∈ p.support
 
@@ -73,17 +79,9 @@ theorem reserveCycles {T : List V} {d a : Nat}
     (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
     Nonempty (ReservedSupport E T d a) := by
   classical
-  let largeFamily := fun z : Packing E => z.support ⊆ T ∧ 2*d < z.support.length ∧ z.GirthAtLeast a
-  obtain ⟨orig,origGood⟩ := large
-  obtain ⟨n,⟨z,hz,num⟩,minCount⟩ := leastValue
-    (P := fun n => ∃ z, largeFamily z ∧ z.countAt a = n) ⟨_,orig,origGood,rfl⟩
+  obtain ⟨z,hz⟩ := large
   let F := select z.spares (fun C => C.length = a)
   let left := select z.spares (fun C => ¬ C.length = a)
-  have sameTest : F = z.spares.filter (fun C => C.length == a) := by
-    apply List.filter_congr
-    intro C _
-    by_cases h : C.length = a <;> simp [h]
-  have count : F.length = n := by rw [sameTest]; exact num
   have perm : z.spares.Perm (left ++ F) :=
     (selectPartition z.spares (fun C => C.length = a)).trans List.perm_append_comm
   have equalSupport := List.Perm.append_left z.path.vertices perm.flatten
@@ -96,106 +94,73 @@ theorem reserveCycles {T : List V} {d a : Nat}
   have subsetF : F.flatten ⊆ T := fun x hx => hz.1 (rearr.mem_iff.mpr (List.mem_append_right _ hx))
   have uniform (C) (hc : C ∈ F) : Cycle E C ∧ C.length = a :=
     ⟨z.cycles _ (mem_select.mp hc).1,(mem_select.mp hc).2⟩
-  let usable := fun q : Packing E => q.support ⊆ T ∧ q.GirthAtLeast (a+1) ∧
-    ∀ x ∈ q.support, x ∉ F.flatten
-  have ok : usable first := by
-    refine ⟨fun x hx => hz.1 (rearr.mem_iff.mpr (List.mem_append_left _ hx)),?_,
-      fun x hx hF => apart x hx x hF rfl⟩
-    intro C hc
-    obtain ⟨old, ne⟩ := mem_select.mp hc
-    have lo := hz.2.2 C old
-    omega
-  let sizes := fun k => ∃ q, usable q ∧ q.support.length = k
-  obtain ⟨_,⟨p,okp,rfl⟩,best⟩ := maximum sizes T.length
-    ⟨_,cardLE first.simple ok.1,first,ok,rfl⟩
-  have hi (q : Packing E) (hq : usable q) : q.support.length ≤ p.support.length :=
-    best _ (cardLE q.simple hq.1) ⟨q,hq,rfl⟩
-  have big : 2*d < p.support.length + F.flatten.length := by
-    have eq := rearr.length_eq
-    have lower := hi first ok
-    have size := hz.2.1
-    simp only [List.length_append] at eq
-    omega
-  have short := cap p okp.1 okp.2.1
-  refine ⟨⟨F,uniform,fnodup,subsetF,?_,p,okp.1,okp.2.1,okp.2.2,big,short,?_,?_⟩⟩
-  · rintro empty
+  let candidate := fun (q : Packing E) (D : List (List V)) =>
+    q.support ⊆ T ∧ q.GirthAtLeast (a+1) ∧
+    (∀ C ∈ D, Cycle E C ∧ C.length = a) ∧ D.flatten.Nodup ∧ D.flatten ⊆ T ∧
+    (∀ x ∈ q.support, x ∉ D.flatten) ∧ 2*d < q.support.length+D.flatten.length
+  have ok : candidate first F := by
+    refine ⟨fun x hx => hz.1 (rearr.mem_iff.mpr (List.mem_append_left _ hx)),?_,uniform,
+      fnodup,subsetF,fun x hx hF => apart x hx x hF rfl,?_⟩
+    · intro C hc
+      obtain ⟨old, ne⟩ := mem_select.mp hc
+      have lo := hz.2.2 C old
+      omega
+    · rw [← List.length_append,← rearr.length_eq]
+      exact hz.2.1
+  let sizes := fun k => ∃ q D, candidate q D ∧ q.support.length = k
+  obtain ⟨_,⟨p,D,good,rfl⟩,best⟩ := maximum sizes T.length
+    ⟨_,cardLE first.simple ok.1,first,F,ok,rfl⟩
+  obtain ⟨pt,legal,cycles,nd,dt,avoid,big⟩ := good
+  have short := cap p pt legal
+  have hi (q : Packing E) (L) (hq : candidate q L) : q.support.length ≤ p.support.length :=
+    best _ (cardLE q.simple hq.1) ⟨q,L,hq,rfl⟩
+  refine ⟨⟨D,cycles,nd,dt,?_,p,pt,legal,avoid,big,short,?_⟩⟩
+  · intro empty
     simp [empty] at big
     omega
-  · intro q inside enough girth
-    exact count ▸ minCount _ ⟨q,⟨inside,enough,girth⟩,rfl⟩
-  · intro q mem legal y yt edge
-    apply Classical.byContradiction
-    intro no
-    have outside : y ∉ q.support := fun h => no ((mem y).mp h)
-    have oq : usable q := ⟨fun x hx => okp.1 ((mem x).mp hx),legal,
-      fun x hx => okp.2.2 x ((mem x).mp hx)⟩
-    have same : q.support.length = p.support.length :=
-      Nat.le_antisymm (cardLE q.simple (fun {x} h => (mem x).mp h))
-        (cardLE p.simple fun {x} h => (mem x).mpr h)
-    by_cases hitF : y ∈ F.flatten
-    · obtain ⟨C,cf,yc⟩ := List.mem_flatten.mp hitF
-      let joined := q.addCycles F (fun C h => (uniform C h).1) fnodup oq.2.2
-      have member : C ∈ joined.spares := List.mem_append_right _ cf
-      obtain ⟨r,sub,fewer,size,cycles,cover⟩ := joined.absorb member yc edge
-      have joinedSub : joined.support ⊆ T := by
-        rw [show joined.support = q.support ++ F.flatten from q.support_addCycles ..]
-        exact List.append_subset.mpr ⟨oq.1,subsetF⟩
-      have joinedBig : 2*d < joined.support.length := by
-        dsimp only [joined]
-        rw [Packing.support_addCycles,List.length_append,same]
-        exact big
-      have fam : largeFamily r := by
-        refine ⟨fun x hx => joinedSub ((cover x).mp hx),size ▸ joinedBig,?_⟩
-        intro D hd
-        rcases List.mem_append.mp (sub hd) with hq|hf
-        · exact Nat.le_trans (Nat.le_succ _) (legal D hq)
-        · exact Nat.le_of_eq (uniform D hf).2.symm
-      have chosen := minCount _ ⟨r,fam,rfl⟩
-      have preserved := (cycles.filter (fun D => D.length == a)).length_eq
-      have allF : F.filter (fun C => C.length == a) = F :=
-        List.filter_eq_self.mpr (fun C h => by simp [(uniform C h).2])
-      have lost : q.countAt a + F.length = r.countAt a + 1 := by
-        simpa [joined,Packing.addCycles,Packing.countAt,List.filter_append,allF,(uniform C cf).2]
-          using preserved
-      have empty := q.legalCount legal
-      omega
-    · obtain ⟨r,spares,_,size,cover⟩ := q.freshExtension outside edge
-      have h : usable r := by
-        refine ⟨fun x hx => ((cover x).mp hx).elim (fun e => e ▸ yt) (fun e => oq.1 e),
-          fun C hc => legal C (spares ▸ hc),?_⟩
-        intro x hx
-        rcases (cover x).mp hx with e|h
-        · exact e ▸ hitF
-        · exact oq.2.2 x h
-      have impossible := hi r h
-      omega
+  intro q mem long y yt edge
+  apply Classical.byContradiction
+  intro no
+  have outside : y ∉ q.support := fun h => no ((mem y).mp h)
+  have qt : q.support ⊆ T := fun x hx => pt ((mem x).mp hx)
+  have same : q.support.length = p.support.length :=
+    Nat.le_antisymm (cardLE q.simple (fun {x} h => (mem x).mp h))
+      (cardLE p.simple fun {x} h => (mem x).mpr h)
+  by_cases hit : y ∈ D.flatten
+  · obtain ⟨C,hc,yc⟩ := List.mem_flatten.mp hit
+    obtain ⟨A,B,eq⟩ := List.mem_iff_append.mp hc
+    let L := A++B
+    have perm : D.Perm (C :: L) := eq ▸ List.perm_middle
+    have sub : L ⊆ D := fun _ h => perm.mem_iff.mpr (List.mem_cons_of_mem _ h)
+    have parts := List.pairwise_append.mp (perm.flatten.nodup_iff.mp nd)
+    have remain : L.flatten ⊆ D.flatten := fun _ h =>
+      perm.flatten.mem_iff.mpr (List.mem_append_right _ h)
+    have inc : C ⊆ D.flatten := fun _ h => List.mem_flatten.mpr ⟨C,hc,h⟩
+    obtain ⟨M,t,w,simple,inside,len⟩ := rotate E (cycles C hc).1 yc
+    let path : Path E := ⟨y,M,t,w,simple⟩
+    have away : ∀ x ∈ path.vertices, x ∉ q.support :=
+      fun x hx hq => avoid x ((mem x).mp hq) (inc (inside hx))
+    let r := q.postpend path edge away
+    have cover : r.support.Perm (q.support ++ path.vertices) := q.support_postpend ..
+    have size := cover.length_eq
+    have total := perm.flatten.length_eq
+    have pos := List.length_pos_of_mem yc
+    simp only [List.flatten_cons,List.length_append,path,Path.vertices,List.length_singleton] at size total
+    have ub := hi r L ⟨fun _ h => (List.mem_append.mp (cover.mem_iff.mp h)).elim
+      (fun m => qt m) (fun m => dt (inc (inside m))),long,fun _ h => cycles _ (sub h),
+      parts.2.1,fun _ h => dt (remain h),?_,by omega⟩
+    · omega
+    intro x hx hr
+    rcases List.mem_append.mp (cover.mem_iff.mp hx) with h|h
+    · exact avoid x ((mem x).mp h) (remain hr)
+    exact parts.2.2 x (inside h) x hr rfl
+  · obtain ⟨r,spares,_,size,cover⟩ := q.freshExtension outside edge
+    have ub := hi r D ⟨fun x hx => ((cover x).mp hx).elim (fun e => e ▸ yt)
+      (fun e => qt e),fun C hc => long C (spares ▸ hc),cycles,nd,dt,?_,by omega⟩
+    · omega
+    intro x hx
+    rcases (cover x).mp hx with e|h
+    · exact e ▸ hit
+    exact avoid x ((mem x).mp h)
 
-namespace ReservedSupport
-variable {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
-
-/-- If one reserved cycle already puts W over the ceiling, the minimizing
-family consists of precisely one cycle. -/
-theorem uniqueReserve (big : 2*d < s.p.support.length + a) : s.F.length = 1 := by
-  obtain ⟨C,D,eq⟩ := List.exists_cons_of_ne_nil s.nonempty
-  have cf : C ∈ s.F := by simp [eq]
-  obtain ⟨cy,order⟩ := s.cycles C cf
-  have inc : C ⊆ s.F.flatten := fun _ hc => List.mem_flatten.mpr ⟨C,cf,hc⟩
-  let q := s.p.addCycles [C] (by simpa using cy) (by simpa using cy.1) (by
-    intro x hx hc
-    exact s.avoids x hx (inc (by simpa using hc)))
-  have cover : q.support = s.p.support ++ C := by simp [q]
-  have low := s.minimal q (by rw [cover]; exact List.append_subset.mpr ⟨s.sub,fun _ h => s.internal (inc h)⟩)
-    (by simpa [cover,order] using big) (by
-      intro D h
-      rcases List.mem_append.mp h with h|h
-      · have z := s.legal D h; omega
-      · have e : D = C := by simpa using h
-        simp [e,order])
-  have actual : q.countAt a = s.p.countAt a + 1 := by
-    simp [q,Packing.countAt,Packing.addCycles,List.filter_append,order]
-  have zero := s.p.legalCount s.legal
-  have pos := List.length_pos_of_mem cf
-  omega
-
-end ReservedSupport
 end Thomasse.AllDegrees

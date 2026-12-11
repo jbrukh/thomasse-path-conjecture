@@ -1,22 +1,8 @@
-import Thomasse.AllDegrees.MarkedPath
+import Thomasse.AllDegrees.LocalCounts
 
 namespace Thomasse.AllDegrees
 universe u
 variable {V : Type u} {E : V → V → Prop}
-
-/-- Each vertex of an initial walk is either its root or has its predecessor
-in the list of tails of that walk. -/
-theorem prefixHeads {next : V → Option V} {r t : V} {A : List V}
-    (w : Walk (fun u v => next u = some v) r A t) {v : V} (hv : v ∈ A ++ [t]) :
-    v = r ∨ ∃ u ∈ A, next u = some v := by
-  induction w with
-  | stop => exact .inl (by simpa using hv)
-  | @step x z L y arc tail ih =>
-    rcases List.mem_cons.mp hv with eq|mem
-    · exact .inl eq
-    rcases ih mem with eq|⟨u,hm,h⟩
-    · exact .inr ⟨x,by simp,eq ▸ arc⟩
-    · exact .inr ⟨u,List.mem_cons_of_mem _ hm,h⟩
 
 theorem pathSuffix (p : Path E) {B : List V} {y : V} {L : List V}
     (eq : p.vertices = B ++ y :: L) :
@@ -41,7 +27,7 @@ its long spare cycles. -/
 structure ReturnData (E : V → V → Prop) (T : List V) (d a : Nat) where
   s : ReservedSupport E T d a
   F : List V
-  one : s.F = [F]
+  reserved : F ∈ s.F
   chosen : Packing E
   same : ∀ x, x ∈ chosen.support ↔ x ∈ s.p.support
   legal : chosen.GirthAtLeast (a+1)
@@ -49,7 +35,6 @@ structure ReturnData (E : V → V → Prop) (T : List V) (d a : Nat) where
   b : Nat
   k_large : 2 ≤ k
   k_eq : k + 2*d = s.p.support.length + a
-  b_pos : 0 < b
   pathOrder : chosen.path.vertices.length = k+b
   J : Path E
   suffix : ∃ B : List V, chosen.path.vertices = B ++ J.vertices
@@ -68,197 +53,157 @@ private theorem firstHead {P : List V} (H : V → Prop)
     (P := fun n => ∃ v ∈ P, H v ∧ P.idxOf v = n) ⟨_,w,wp,hw,rfl⟩
   exact ⟨y,yp,hy,fun v hv ev => best _ ⟨v,hv,ev,rfl⟩⟩
 
-private theorem returnFromReference {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
-    (p : Packing E) (covers : ∀ x, x ∈ p.support ↔ x ∈ s.p.support)
-    (legal : p.GirthAtLeast (a+1)) (plen : d+2 ≤ p.path.vertices.length)
-    (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a) (smallA : a+2 ≤ d)
+
+/-- Open one cycle of order a as a path, leaving the long cycles intact. -/
+theorem ReservedSupport.cycleCap {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
+    (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d)
+    (D : List (List V)) (cy : ∀ C ∈ D, Cycle E C) (nd : D.flatten.Nodup)
+    (inside : D.flatten ⊆ s.p.support) (long : ∀ C ∈ D, a+1 ≤ C.length) :
+    D.flatten.length + a ≤ 2*d := by
+  obtain ⟨C,R,eq⟩ := List.exists_cons_of_ne_nil s.nonempty
+  have cf : C ∈ s.F := by simp [eq]
+  obtain ⟨cycle,order⟩ := s.cycles C cf
+  obtain ⟨y,ys,he⟩ := List.exists_cons_of_ne_nil cycle.2.1
+  obtain ⟨L,z,walk,n,sub,len⟩ := rotate E cycle (by simp [he] : y ∈ C)
+  let p : Path E := ⟨y,L,z,walk,n⟩
+  have inc : p.vertices ⊆ s.F.flatten := fun _ hx => List.mem_flatten.mpr ⟨C,cf,sub hx⟩
+  let q : Packing E := ⟨p,D,cy,List.pairwise_append.mpr ⟨n,nd,fun x hx v hv e =>
+    s.avoids v (inside hv) (e ▸ inc hx)⟩⟩
+  have bound := cap q (List.append_subset.mpr
+    ⟨fun _ h => s.internal (inc h),fun _ h => s.sub (inside h)⟩) long
+  simp only [q,Packing.support,p,Path.vertices,List.length_append,List.length_singleton] at bound
+  omega
+
+/-- Keep all but the last vertex of a prefix outside the rearranged
+support. The local degree bound forces a return into these fixed vertices. -/
+theorem buildReturn {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
+    (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a)
     (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
     Nonempty (ReturnData E T d a) := by
   classical
   let W := s.p.support
-  let k := W.length + a - 2*d
-  have kMax : k ≤ a := by have h := s.cap; dsimp [k,W]; omega
-  let ref : OnSupport E W p.path.first a := ⟨p,rfl,covers,legal⟩
-  let F := legalEnds E W p.path.first a
-  let A := p.path.before.take (k-1)
-  have alen : A.length = k-1 := by
-    simp only [A,List.length_take]
-    simp [Path.vertices] at plen
+  let ref : OnSupport E W s.p.path.first a := ⟨s.p,rfl,fun _ => Iff.rfl,s.legal⟩
+  obtain ⟨c,_,small⟩ := onePathBound s.p.simple ori a3 ref
+  have width : 2*d+2 ≤ W.length+a := by
+    have endW := (c.property.2.1 _).mp (c.val.path_subset
+      (by simp [Path.vertices] : c.val.path.last ∈ c.val.path.vertices))
+    obtain ⟨L,n,h,out⟩ := deg.2 _ (s.sub endW)
+    have lower := cardLE n (B := select W (E c.val.path.last)) (by
+      intro y hy
+      obtain ⟨yt,edge⟩ := out y hy
+      exact mem_select.mpr ⟨s.confined _ c.property.2.1 c.property.2.2 y yt edge,edge⟩)
+    change 2*(select W (E c.val.path.last)).length+2 ≤ W.length+a at small
     omega
-  have pnd := List.pairwise_append.mp p.path.simple
-  have initial : p.path.last ∉ A := fun m => pnd.2.2 _ (List.take_subset _ _ m) _ (by simp) rfl
-  obtain ⟨t,walk,_⟩ := splitWalk _ (A := A) (B := p.path.before.drop (k-1)) (by
-    simpa [A] using p.pathAssignments)
-  let R := F.Mobile ref (fun v => v ∉ A)
-  let Q := F.InImage ref R
-  let I := select W (fun w => R w ∧ Q w)
-  let Z := select W (fun w => ¬ R w ∧ ¬ Q w)
-  let H := fun w => select W (fun y => E w y ∧ ¬ Q y)
-  have good : F.Qualifies ref (fun v => v ∉ A) R := F.mobileQualifies ref _ initial
-  have orient := orientationRows s.p.simple ori R Q d 1 (by
-    intro w ww rw
-    obtain ⟨_,c,endEq,_⟩ := good.2 w rw
-    change c.val.path.last = w at endEq
-    obtain ⟨L,nd,num,heads⟩ := deg.2 w (s.sub ww)
-    apply Nat.le_trans num (cardLE nd ?_)
-    intro y hy
-    obtain ⟨yt,e⟩ := heads y hy
-    exact mem_select.mpr ⟨s.confined c.val c.property.2.1 c.property.2.2 y yt (endEq ▸ e),e⟩)
-    (oneBlank s.p.simple ref R good.1)
-  have rootNotQ : ¬ Q p.path.first := by
-    rintro ⟨u,_,arc⟩
-    exact ((F.image ref _).mp ⟨u,arc⟩).2 rfl
-  have frozen (v : V) (m : v ∈ A ++ [t]) : ¬ Q v := by
-    rcases prefixHeads walk m with rfl|⟨u,ua,edge⟩
-    · exact rootNotQ
-    rintro ⟨x,rx,ed⟩
-    exact (good.2 x rx).1 ((F.unique ref u x v edge ed) ▸ ua)
-  have selectWitness : ∃ c : OnSupport E W p.path.first a,
-      R c.val.path.last ∧ F.Agrees ref c R ∧
-      2*d+Z.length+1 ≤ 2*(H c.val.path.last).length+W.length ∧
-      (c = ref ∨ Q c.val.path.last) := by
-    by_cases empty : I = []
-    · exact ⟨ref,good.1,fun _ _ => rfl,orient.1 empty _ ((covers _).mp
-        (p.path_subset (by simp [ref,Path.vertices]))) good.1,Or.inl rfl⟩
-    · obtain ⟨w,wi,lower⟩ := orient.2 empty
-      obtain ⟨_,hr,hq⟩ := mem_select.mp wi
-      obtain ⟨_,c,h,fixed⟩ := good.2 w hr
-      change c.val.path.last = w at h
-      subst w
-      change 2*d+Z.length+1+1 ≤ 2*(H c.val.path.last).length+W.length at lower
-      exact ⟨c,hr,fixed,by omega,Or.inr hq⟩
-  obtain ⟨c,hr,fixed,lower,choice⟩ := selectWitness
-  let P := c.val.path.vertices
-  let X := positions P (H c.val.path.last)
-  have protectedPrefix := fixedPrefix p c.val c.property.1 walk
-    (fun v m => fixed v (fun rv => (good.2 v rv).1 m))
-  obtain ⟨tail,pm⟩ := protectedPrefix
-  have memA (v : V) (hv : v ∈ A) : v ∈ Z := by
-    have m : v ∈ P := by change v ∈ c.val.path.vertices; rw [pm]; exact List.mem_append_left _ hv
-    exact mem_select.mpr ⟨(c.property.2.1 _).mp (c.val.path_subset m),
-      fun rv => (good.2 v rv).1 hv, frozen v (List.mem_append_left _ hv)⟩
-  have suffix (y : V) (yw : y ∈ W) (edge : E c.val.path.last y) (extra : ¬ Q y) :=
-    extraSuffix s ori deg cap ref c A walk initial (by
-      intro ne
-      have positive := List.length_pos_iff.mpr ne
-      dsimp [k,W] at alen
-      omega) hr fixed yw edge extra
-  obtain ⟨ndx,bounds,hits⟩ := markedPath s.p.simple ori ref c R fixed Q suffix (fun _ => Iff.rfl)
-  have overlapBound : (overlaps X).length ≤ Z.length := by
-    have inc : overlaps X ⊆ positions P Z := by
-      intro j hj
-      obtain ⟨v,hv,nr,nq,eq⟩ := hits j hj
-      exact List.mem_map.mpr ⟨v,mem_select.mpr ⟨(mem_select.mp hv).1,nr,nq⟩,eq⟩
-    simpa using cardLE (select_nodup ndx _) inc
-  have win := freeWindow X ndx P.length a bounds
-  have count : X.length = (H c.val.path.last).length := positions_length ..
+  let k := W.length+a-2*d
   have kGood : 2 ≤ k := by dsimp [k]; omega
-  have kExact : k+2*d = W.length+a := by dsimp [k] at *; omega
-  have pLong : k < P.length := by
-    rcases choice with eq|inQ
-    · subst c; change k < p.path.vertices.length; omega
-    · have no : c.val.path.last ∉ A ++ [t] := fun m => frozen _ m inQ
-      have endMem : c.val.path.last ∈ A ++ t :: tail :=
-        pm ▸ (by simp [Path.vertices] : c.val.path.last ∈ c.val.path.vertices)
-      have endTail : c.val.path.last ∈ tail := by
-        rw [List.mem_append,List.mem_singleton] at no
-        simp only [List.mem_append,List.mem_cons] at endMem
-        rcases endMem with z|(z|z)
-        · exact False.elim (no (.inl z))
-        · exact False.elim (no (.inr z))
-        · exact z
-      have length : P.length = A.length + (tail.length+1) := by simp [P,pm]
-      have z := List.length_pos_of_mem endTail
-      omega
-  have beyond : (select (overlaps X) (fun j => k ≤ j)).length + (k-1) ≤ Z.length := by
-    let rest := select Z (fun v => v ∉ A)
-    have inc : select (overlaps X) (fun j => k ≤ j) ⊆ positions P rest := by
-      intro j jm
-      obtain ⟨hj,large⟩ := mem_select.mp jm
-      obtain ⟨v,hv,nr,nq,eq⟩ := hits j hj
-      have inside : v ∈ Z := mem_select.mpr ⟨(mem_select.mp hv).1,nr,nq⟩
-      refine List.mem_map.mpr ⟨v,mem_select.mpr ⟨inside,?_⟩,eq⟩
-      intro va
-      have small := List.idxOf_lt_length va
-      change P.idxOf v + 1 = j at eq
-      simp [P,pm,List.idxOf_append,va] at eq
-      omega
-    have size := cardLE (select_nodup (select_nodup ndx _) _) inc
-    rw [positions_length] at size
-    change (select (overlaps X) (fun j => k ≤ j)).length ≤ rest.length at size
-    have none : (A ++ rest).Nodup := List.pairwise_append.mpr
-      ⟨(List.take_sublist ..).nodup pnd.1,select_nodup (select_nodup s.p.simple _) _,
-        fun x hx y hy e => (mem_select.mp hy).2 (e ▸ hx)⟩
-    have limit := cardLE none (B := Z) (List.append_subset.mpr ⟨fun _ h => memA _ h,fun _ h => (mem_select.mp h).1⟩)
-    simp only [List.length_append] at limit
+  have kExact : k+2*d = W.length+a := by dsimp [k]; omega
+  have plen : k ≤ s.p.path.vertices.length := by
+    have h := s.pathLower cap s.p (fun _ => Iff.rfl) s.legal
+    change W.length+a ≤ _ at h
     omega
-  obtain ⟨j,jx,jlow,_⟩ := earlyOverlap X ndx P.length a k Z.length bounds (by omega) beyond (by omega)
-  obtain ⟨v,hv,vj⟩ := List.mem_map.mp jx
-  change P.idxOf v + 1 = j at vj
-  obtain ⟨B,L,veq,_⟩ := suffix v (mem_select.mp hv).1 (mem_select.mp hv).2.1 (mem_select.mp hv).2.2
-  have vp : v ∈ P := by change v ∈ c.val.path.vertices; simp [veq]
-  obtain ⟨y,yp,ye,earliest⟩ := firstHead (P := c.val.path.vertices) (E c.val.path.last) ⟨v,vp,(mem_select.mp hv).2.1⟩
-  have first := earliest v vp (mem_select.mp hv).2.1
-  have early : P.idxOf y + 1 < k := by change P.idxOf y ≤ P.idxOf v at first; omega
-  have ya : y ∈ A := by
+  let A := s.p.path.before.take (k-1)
+  let D := s.p.path.before.drop (k-1)
+  have al : A.length = k-1 := by
+    simp only [A,List.length_take]
+    simp only [Path.vertices,List.length_append,List.length_singleton] at plen
+    omega
+  have ad : s.p.path.before = A ++ D := (List.take_append_drop _ _).symm
+  obtain ⟨t,initial,tail⟩ := splitWalk E (A := A) (B := D) (ad ▸ s.p.path.walk)
+  let S := (D ++ [s.p.path.last]) ++ s.p.spares.flatten
+  have ws : W = A ++ S := by simp [W,S,Packing.support,Path.vertices,ad]
+  have parts := List.pairwise_append.mp ((congrArg List.Nodup ws).mp s.p.simple)
+  let q : Packing E := ⟨⟨t,D,s.p.path.last,tail,(List.pairwise_append.mp parts.2.1).1⟩,
+    s.p.spares,s.p.cycles,parts.2.1⟩
+  let short : OnSupport E S t a := ⟨q,rfl,fun _ => Iff.rfl,s.legal⟩
+  obtain ⟨u,_,low⟩ := onePathBound parts.2.1 ori a3 short
+  have sl : W.length = A.length+S.length := by rw [ws,List.length_append]
+  have few : (select S (E u.val.path.last)).length < d := by omega
+  have simple : (A ++ u.val.support).Nodup := List.pairwise_append.mpr
+    ⟨parts.1,u.val.simple,fun x hx y hy => parts.2.2 x hx y ((u.property.2.1 y).mp hy)⟩
+  have walk : Walk E s.p.path.first (A ++ u.val.path.before) u.val.path.last :=
+    join E initial ((congrArg (fun v => Walk E v u.val.path.before u.val.path.last) u.property.1).mp u.val.path.walk)
+  let P := A ++ u.val.path.vertices
+  have ps : (P ++ u.val.spares.flatten).Nodup := by
+    simpa only [P,Packing.support,List.append_assoc] using simple
+  let path : Path E := ⟨_,_,_,walk,by
+    rw [List.append_assoc]
+    exact (List.pairwise_append.mp ps).1⟩
+  have pm : path.vertices = P := List.append_assoc ..
+  let chosen : Packing E := ⟨path,u.val.spares,u.val.cycles,by rw [pm]; exact ps⟩
+  have shape : chosen.support = A ++ u.val.support := by
+    change path.vertices ++ u.val.spares.flatten = _
+    rw [pm]
+    exact List.append_assoc ..
+  have same (v) : v ∈ chosen.support ↔ v ∈ W := by
+    rw [shape,ws,List.mem_append,List.mem_append,u.property.2.1 v]
+  have legal : chosen.GirthAtLeast (a+1) := u.property.2.2
+  have back : ∃ v ∈ A, E path.last v := by
     apply Classical.byContradiction
     intro no
-    change P.idxOf y + 1 < k at early
-    simp [P,pm,List.idxOf_append,no] at early
+    have endW := (same path.last).mp (chosen.path_subset (by simp [chosen,Path.vertices]))
+    obtain ⟨L,n,h,out⟩ := deg.2 _ (s.sub endW)
+    apply Nat.not_le_of_lt few
+    refine Nat.le_trans h (cardLE n ?_)
+    intro y hy
+    obtain ⟨yt,edge⟩ := out y hy
+    have yw := s.confined chosen same legal y yt edge
+    change y ∈ W at yw
+    rw [ws] at yw
+    exact mem_select.mpr ⟨(List.mem_append.mp yw).resolve_left (fun m => no ⟨y,m,edge⟩),edge⟩
+  obtain ⟨v,va,ve⟩ := back
+  have vp : v ∈ path.vertices := pm ▸ List.mem_append_left _ va
+  obtain ⟨y,yp,ye,earliest⟩ := firstHead (P := path.vertices) (E path.last) ⟨v,vp,ve⟩
+  have early : path.vertices.idxOf y + 1 < k := by
+    have h := earliest v vp ve
+    have lt := List.idxOf_lt_length va
+    have vpos : path.vertices.idxOf v = A.idxOf v := by simp [pm,P,List.idxOf_append,va]
+    rw [vpos] at h
     omega
-  obtain ⟨B,L,eq,short⟩ := suffix y ((c.property.2.1 _).mp (c.val.path_subset yp)) ye
-    (frozen _ (List.mem_append_left _ ya))
-  obtain ⟨piece,ys,endEq,list⟩ := pathSuffix c.val.path eq
+  obtain ⟨B,L,eq⟩ := List.mem_iff_append.mp yp
+  obtain ⟨piece,ys,endEq,list⟩ := pathSuffix path eq
   have noY : y ∉ B := by
-    have nd := List.pairwise_append.mp ((congrArg List.Nodup eq).mp c.val.path.simple)
+    have nd := List.pairwise_append.mp ((congrArg List.Nodup eq).mp path.simple)
     exact fun h => nd.2.2 y h y (by simp) rfl
-  have idx : P.idxOf y = B.length := by simp [P,eq,List.idxOf_append,noY]
-  have bound : P.length = B.length + piece.vertices.length := by simp [P,eq,list]
-  let b := P.length - k
-  have one := s.uniqueReserve (by change 2*d < W.length + a; omega)
+  have idx : path.vertices.idxOf y = B.length := by simp [eq,List.idxOf_append,noY]
+  have bound : path.vertices.length = B.length + piece.vertices.length := by simp [eq,list]
+  have equal : chosen.support.length = W.length :=
+    Nat.le_antisymm (cardLE chosen.simple (fun {x} h => (same x).mp h))
+      (cardLE s.p.simple fun {x} h => (same x).mpr h)
+  change (path.vertices ++ chosen.spares.flatten).length = W.length at equal
+  rw [List.length_append] at equal
+  let b := path.vertices.length-k
+  have enough : k ≤ path.vertices.length := by
+    have h := s.pathLower cap chosen same legal
+    change W.length + a ≤ 2*d + path.vertices.length at h
+    omega
+  have sub : piece.vertices ⊆ path.vertices := by rw [eq,list]; exact List.subset_append_right _ _
+  have closes : E piece.last piece.first := by rw [endEq,ys]; exact ye
+  have upper : piece.vertices.length ≤ a := by
+    apply Nat.le_of_not_gt
+    intro long
+    have blocks := List.pairwise_append.mp chosen.simple
+    have lim := s.cycleCap cap (piece.vertices :: chosen.spares)
+      (fun C hc => (List.mem_cons.mp hc).elim (fun e => e ▸ piece.close closes) (chosen.cycles _))
+      (List.pairwise_append.mpr ⟨piece.simple,blocks.2.1,fun x hx => blocks.2.2 x (sub hx)⟩)
+      (fun x hx => (same x).mp (List.mem_append.mpr ((List.mem_append.mp hx).imp
+        (fun h => sub h) id))) (fun C hc => (List.mem_cons.mp hc).elim (fun e => e ▸ long) (legal _))
+    rw [List.flatten_cons,List.length_append] at lim
+    omega
   obtain ⟨cycle,rest,feq⟩ := List.exists_cons_of_ne_nil s.nonempty
-  have singleton : s.F = [cycle] := by
-    rw [feq] at one ⊢
-    have len : rest.length + 1 = 1 := one
-    have nil : rest = [] := List.length_eq_zero_iff.mp (by omega)
-    rw [nil]
-  have equalLength : c.val.support.length = W.length :=
-    Nat.le_antisymm (cardLE c.val.simple (fun {x} h => (c.property.2.1 x).mp h))
-      (cardLE s.p.simple fun {x} h => (c.property.2.1 x).mpr h)
-  refine ⟨⟨s,cycle,singleton,c.val,c.property.2.1,c.property.2.2,k,b,kGood,kExact,by dsimp [b]; omega,
-    by change P.length = _; dsimp [b]; omega,piece,⟨B,eq.trans (congrArg (List.append B) list.symm)⟩,
-    endEq,by rw [endEq,ys]; exact ye,by dsimp [b]; omega,list ▸ short,?_,?_⟩⟩
-  · intro u up hit
-    have best := earliest u up hit
-    change P.idxOf y ≤ P.idxOf u at best
-    rw [eq] at up
-    rcases List.mem_append.mp up with ub|ul
-    · have small := List.idxOf_lt_length ub
-      have equal : P.idxOf u = B.idxOf u := by simp [P,eq,List.idxOf_append,ub]
+  refine ⟨⟨s,cycle,by simp [feq],chosen,same,legal,k,b,kGood,kExact,
+    by change path.vertices.length = _; dsimp [b]; omega,piece,
+    ⟨B,eq.trans (congrArg (List.append B) list.symm)⟩,endEq,closes,
+    by dsimp [b]; omega,upper,?_,?_⟩⟩
+  · intro z zp hit
+    have best := earliest z zp hit
+    change z ∈ path.vertices at zp
+    rw [eq] at zp
+    rcases List.mem_append.mp zp with zb|zl
+    · have small := List.idxOf_lt_length zb
+      have sameIndex : path.vertices.idxOf z = B.idxOf z := by simp [eq,List.idxOf_append,zb]
       omega
-    · exact list ▸ ul
-  · rw [Packing.support,List.length_append] at equalLength
-    change P.length + c.val.spares.flatten.length = W.length at equalLength
-    dsimp [b]; omega
-
-theorem buildReturn {T : List V} {d a : Nat} (s : ReservedSupport E T d a)
-    (pos : 0 < d) (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a) (smallA : a+2 ≤ d)
-    (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
-    Nonempty (ReturnData E T d a) := by
-  classical
-  obtain ⟨p,covers,legal,plen⟩ := s.referencePath pos ori deg
-  exact returnFromReference s p covers legal plen ori deg a3 smallA cap
-
-/-- Sections 3–4. Use the reference path from Lemma 7 to fix the prefix
-and construct the return in Lemma 9. -/
-theorem counterexampleReturn {T : List V} {d : Nat} (pos : 0 < d) (ori : Oriented E)
-    (deg : MinOut E T d) (strong : Strong E T) (ceiling : ¬ Long E T (2*d)) :
-    ∃ a, 3 ≤ a ∧ a+2 ≤ d ∧
-      (∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) ∧
-      Nonempty (ReturnData E T d a) := by
-  obtain ⟨a,large,cap⟩ := selectThreshold ori deg ceiling
-  obtain ⟨s⟩ := reserveCycles large cap
-  obtain ⟨p,covers,legal,plen,lo,hi⟩ := s.referenceBounds pos ori deg strong ceiling
-  exact ⟨a,lo,hi,cap,returnFromReference s p covers legal plen ori deg lo hi cap⟩
+    · exact list ▸ zl
+  · dsimp only [b]
+    omega
 
 end Thomasse.AllDegrees

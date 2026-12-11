@@ -1,5 +1,5 @@
 import Thomasse.AllDegrees.TwoRoot
-import Thomasse.Reassembly.Layout
+import Thomasse.CycleOrder
 
 namespace Thomasse.AllDegrees
 universe u
@@ -69,13 +69,13 @@ variable {T : List V} {d a : Nat} (r : ReturnData E T d a)
 theorem noPin (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a)
     (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d)
     {α β : V} (xa : α ∈ r.entries) (yb : β ∈ r.exits)
-    (p : Pinned E r.U a α β (fun z => z ∈ r.exits)) : False := by
+    (p : Pinned E r.U a α β) (cert : p.certificate (fun z => z ∈ r.exits)) : False := by
   let nd := (List.pairwise_append.mp r.chosen.simple).2.1
-  apply Pinned.impossible nd ori a3 r.smallSpare p
-  intro q
+  apply Pinned.impossible nd ori a3 r.smallSpare p _ cert
+  intro q good
   have wT := r.s.sub (r.inW.mpr (Or.inr q.free_mem))
   obtain ⟨L,n,lt,heads⟩ := deg.2 q.H.path.last wT
-  obtain ⟨ent,exit⟩ := q.attainable (fun x => x ∈ r.entries) xa yb
+  obtain ⟨ent,exit⟩ := q.attainable (fun x => x ∈ r.entries) xa yb good
   exact Nat.le_trans lt (cardLE n (fun {y} hy => mem_select.mpr
     ⟨r.commonHeads cap ent exit (heads y hy).1 (heads y hy).2,(heads y hy).2⟩))
 
@@ -99,15 +99,14 @@ theorem headsOnCycle (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a)
   obtain ⟨q⟩ := cycleCoverStart cs (fun D h => r.chosen.cycles _ (inc h)) parts.2.1
     (fun D h => r.legal _ (inc h)) memRest
   obtain ⟨k,root,last,nodes,_⟩ := cutCycle (r.chosen.cycles _ hc) assigned
-  apply r.noPin ori deg a3 cap xa yb
-  exact {
+  refine r.noPin ori deg a3 cap xa yb {
     H := q.val, K := k, legal := q.property.2.2, roots := .inr ⟨root,q.property.1⟩
     apart := fun x hx h => parts.2.2 x (nodes.mem_iff.mp hx) x ((q.property.2.1 x).mp h) rfl
     covers := fun x => List.mem_append.trans ((or_congr nodes.mem_iff (q.property.2.1 x)).trans
       (List.mem_append.symm.trans perm.flatten.mem_iff.symm))
     toK := by rw [last,root]; exact cycleEdges_valid (r.chosen.cycles _ hc) assigned
-    toH := by rw [last,q.property.1]; exact arc
-    pin := .inl (by rw [nodes.length_eq]; exact r.legal _ hc) }
+    toH := by rw [last,q.property.1]; exact arc } ?_
+  exact .inl (by change a < k.vertices.length; rw [nodes.length_eq]; exact r.legal _ hc)
 
 /-- Cut a single cycle at an entry and immediately after a marked endpoint.
 The pinned interval is short, and each earlier marked position on it misses
@@ -147,13 +146,11 @@ theorem intervalRestrictions (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤
     ⟨h.simple,parts.2.1,fun x hx y hy => parts.2.2 x ((covers x).mp (.inl hx)) y hy⟩⟩
   have exclude (certificate : a < k.vertices.length ∨
       ∃ j γ, (j,γ) ∈ k.edges ∧ γ ∈ r.exits ∧ E j (z (t+1))) : False := by
-    apply r.noPin ori deg a3 cap xa exit
-    exact {
+    refine r.noPin ori deg a3 cap xa exit {
       H := pack, K := k, legal := fun D h => r.legal _ (inc h)
       roots := .inl ⟨ks,hs.trans beta⟩
       toK := by rw [ke,ks]; exact hit
       toH := by change E k.last h.first; rw [ke,hs.trans beta]; exact cyc_step E cy t
-      pin := certificate.imp_right (fun c => ⟨ks,c⟩)
       apart := by
         intro x xk xh
         rcases List.mem_append.mp xh with hh|rest
@@ -164,7 +161,8 @@ theorem intervalRestrictions (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤
         change x ∈ k.vertices ++ (h.vertices ++ cs.flatten) ↔ x ∈ r.chosen.spares.flatten
         rw [perm.flatten.mem_iff]
         simp only [List.mem_append,List.flatten_cons,← covers]
-        simp [or_comm,or_left_comm,or_assoc] }
+        simp [or_comm,or_left_comm,or_assoc] } ?_
+    exact certificate.imp_right (fun c => ⟨ks,c⟩)
   constructor
   · apply Nat.le_of_not_gt
     intro long

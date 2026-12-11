@@ -64,3 +64,5 @@ theorem thomasse {V : Type*} [Fintype V] [Nonempty V]
     simpa [arc] using step i
 
 end ThomasseMathlib
+
+#print axioms ThomasseMathlib.thomasse

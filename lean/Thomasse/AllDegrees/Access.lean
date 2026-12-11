@@ -4,27 +4,6 @@ namespace Thomasse.AllDegrees
 universe u
 variable {V : Type u} {E : V → V → Prop}
 
-/-- Append a path disjoint from the entire packing, preserving its spare cycles. -/
-def Packing.postpend (p : Packing E) (q : Path E) (edge : E p.path.last q.first)
-    (apart : ∀ x ∈ q.vertices, x ∉ p.support) : Packing E where
-  path := p.path.append q edge (fun x hx h => apart x h (p.path_subset hx))
-  spares := p.spares
-  cycles := p.cycles
-  simple := by
-    rw [Path.vertices_append]
-    apply List.pairwise_append.mpr
-    refine ⟨List.pairwise_append.mpr ⟨p.path.simple,q.simple,fun x hx y hy eq => apart y hy (eq ▸ p.path_subset hx)⟩,
-      (List.pairwise_append.mp p.simple).2.1,?_⟩
-    intro x hx y hy eq
-    rcases List.mem_append.mp hx with h|h
-    · exact (List.pairwise_append.mp p.simple).2.2 x h y hy eq
-    · exact apart x h (List.mem_append_right _ (eq ▸ hy))
-
-theorem Packing.support_postpend (p : Packing E) (q : Path E) (edge apart) :
-    (p.postpend q edge apart).support.Perm (p.support ++ q.vertices) := by
-  simp only [Packing.postpend,Packing.support,Path.vertices_append,List.append_assoc]
-  exact List.Perm.append_left _ List.perm_append_comm
-
 /-- Start with a path whose initial vertices contain the whole cycle F.
 After any further arc inside the allowed set, expose its head with F still
 initial. A repeated vertex in F allows a new opening there. -/
@@ -79,11 +58,11 @@ noncomputable def entries := select r.W (fun v => ∃ x ∈ r.region, E x v)
 noncomputable def exits := select r.U (E r.chosen.path.last)
 
 theorem reserve_info : Cycle E r.F ∧ r.F.length = a :=
-  r.s.cycles r.F (by simp [r.one])
+  r.s.cycles r.F r.reserved
 
 theorem F_exterior : r.F ⊆ r.exterior := by
   intro x xf
-  have inF : x ∈ r.s.F.flatten := by simp [r.one,xf]
+  have inF : x ∈ r.s.F.flatten := List.mem_flatten.mpr ⟨_,r.reserved,xf⟩
   exact mem_select.mpr ⟨r.s.internal inF,fun xw => r.s.avoids x xw inF⟩
 
 theorem F_region : r.F ⊆ r.region := by

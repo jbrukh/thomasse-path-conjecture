@@ -33,7 +33,7 @@ lake build
 report=$(lake env lean -DwarningAsError=true Thomasse/AllDegrees/Audit.lean)
 printf '%s\n' "$report"
 
-for name in thomasse thomasseExact finitePath sharpness; do
+for name in thomasse thomasseExact finitePath sharpness GraphStatement.statement onePathBound Pinned.twoPathBound marking ReturnData.markingContradiction; do
   if ! printf '%s\n' "$report" | grep -Fq "'Thomasse.AllDegrees.$name' depends on axioms:"; then
     echo "FAIL: missing axiom report for $name." >&2
     exit 1

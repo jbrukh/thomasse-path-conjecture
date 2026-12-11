@@ -1,4 +1,4 @@
-import Thomasse.AllDegrees.LocalCounts
+import Thomasse.AllDegrees.Predecessors
 
 namespace Thomasse.AllDegrees
 universe u
@@ -25,10 +25,9 @@ theorem cycleCoverStart (F : List (List V)) (cy : ∀ C ∈ F, Cycle E C) (nd : 
 namespace ReturnData
 variable {T : List V} {d a : Nat} (r : ReturnData E T d a)
 
-theorem smallSpare : r.U.length+a+1 ≤ 2*d := by
+theorem smallSpare : r.U.length+a ≤ 2*d := by
   have size := r.spareOrder
   change r.U.length+a+r.b = 2*d at size
-  have b := r.b_pos
   omega
 
 theorem entriesMissExits (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a)
@@ -48,40 +47,5 @@ theorem entriesMissExits (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a)
   obtain ⟨vt,arc⟩ := out v hv
   exact mem_select.mpr ⟨r.commonHeads cap (witness _ xa) (witness _ xy) vt arc,arc⟩
 
-include r in
-/-- Before using the two-root case, disjointness of the two start sets
-already forces a ≥ 6 and hence d ≥ 8 in a least-degree counterexample. -/
-theorem thresholdSix (ori : Oriented E) (deg : MinOut E T d) (strong : Strong E T) (a3 : 3 ≤ a)
-    (smaller : ∀ e, 0 < e → e < d → ∀ S, MinOut E S e → Long E S (2*e))
-    (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
-    6 ≤ a := by
-  have entries := r.entrySize strong deg smaller cap
-  have exits := r.exitSize ori deg
-  have size := r.spareOrder
-  change r.U.length+a+r.b = 2*d at size
-  have nd : (r.entries ++ r.exits).Nodup := List.pairwise_append.mpr
-    ⟨select_nodup r.s.p.simple _, select_nodup (List.pairwise_append.mp r.chosen.simple).2.1 _,
-    fun x hx y hy eq => r.entriesMissExits ori deg a3 cap x hx (eq ▸ hy)⟩
-  have both := cardLE nd (List.append_subset.mpr ⟨r.entries_spare cap,fun _ h => (mem_select.mp h).1⟩)
-  rw [List.length_append] at both
-  have b := r.b_pos
-  have f := r.j_upper
-  omega
-
 end ReturnData
-
-/-- Exact path bound on graphs of arbitrary finite order for degrees one
-through seven, using the one-root part of the two-start argument. -/
-theorem throughSeven (ori : Oriented E) {T : List V} {d : Nat}
-    (pos : 0 < d) (small : d ≤ 7) (deg : MinOut E T d) : Long E T (2*d) := by
-  induction d using Nat.strongRecOn generalizing T with
-  | ind d ih =>
-    apply Classical.byContradiction
-    intro no
-    obtain ⟨S,sub,strong,degree⟩ := sink E deg
-    have fail : ¬ Long E S (2*d) := fun p => no (mono E sub (Nat.le_refl _) p)
-    obtain ⟨a,lo,hi,cap,⟨r⟩⟩ := counterexampleReturn pos ori degree strong fail
-    have a6 := r.thresholdSix ori degree strong lo (fun e ep ed X xd => ih e ed ep (by omega) xd) cap
-    omega
-
 end Thomasse.AllDegrees

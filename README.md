@@ -1,13 +1,22 @@
-# Thomassé’s directed path conjecture
+# An elementary proof of Thomassé’s directed path conjecture
 
-If every vertex of an oriented graph has at least $d$ outgoing edges, how far can you follow the arrows without visiting a vertex twice? Stéphan Thomassé posed this question at Oberwolfach in 2005. [Original question (Problem 1)](https://www.sfu.ca/~mohar/Problems/P0501Oberwolfach1.html)
+Jake Brukhman · [arXiv preprint, 2612.09406](https://arxiv.org/abs/2612.09406) · [First posted version](https://arxiv.org/abs/2612.09406v1)
 
-**Theorem.** For every integer $d \ge 1$, every finite nonempty oriented graph of minimum outdegree at least $d$ contains a directed path of length $2d$.
+This is the official **version 2** branch. It contains the [revised manuscript](main.tex) and its [Lean 4 proof](lean/README.md). The arXiv links above refer to the publicly posted preprint.
 
-An *oriented graph* is obtained by giving each edge of a simple undirected graph a direction. The *outdegree* of a vertex is the number of arrows leaving it. A directed path of length $2d$ follows $2d$ arrows through $2d+1$ distinct vertices.
+## The theorem
 
-## Why the bound is sharp
+Every finite nonempty oriented graph of minimum outdegree at least $d\ge 1$ contains a directed path of length $2d$. The path visits $2d+1$ distinct vertices.
 
-Arrange $2d+1$ vertices in a circle. From each vertex, draw an arrow to each of the next $d$ vertices clockwise. Every vertex has outdegree $d$. Following consecutive vertices gives a path of length $2d$ that visits every vertex. One more step would have to revisit a vertex.
+The bound is sharp. Place $2d+1$ vertices in a circle and direct an arc from each vertex to the next $d$ vertices clockwise. The path in clockwise order visits every vertex, so no longer path is possible.
 
-[Read the paper by Jake Brukhman (PDF)](thomasse-all-degrees.pdf) · [TeX source](main.tex) · [Lean verification](lean/README.md)
+## What changed in version 2
+
+The proof counts reachable path ends with one or two starts. Keeping a prefix fixed forces a return arc. The last step marks entrances in cyclic order and finds a single vertex that misses too many vertices of the remaining cycles. This replaces the interval count in the [first version](https://arxiv.org/abs/2612.09406v1).
+
+## Reading and checking the proof
+
+- [Manuscript source](main.tex) includes the switch diagram and bibliography. Run `pdflatex -halt-on-error main.tex` twice to resolve the references.
+- [Lean proof guide](lean/README.md) maps the sections to formal statements. From the repository root, run `sh lean/verify.sh` with [elan](https://github.com/leanprover/elan) installed.
+- [Independent check](lean/IndependentCheck.md) explains how to replay the exported proof in Nanoda.
+- [Mathlib statement](mathlib/README.md) gives the result for a digraph on an arbitrary finite vertex type.

@@ -52,41 +52,75 @@ theorem entries_nonempty (strong : Strong E T) : r.entries ≠ [] := by
     exact (r.region_arcs vr ut edge).resolve_right (by simp [empty]))
   exact (mem_select.mp (mem_select.mp reach).1).2 yw
 
-/-- The single application of smaller-degree induction supplies the
-cardinality bound on the set of entries. -/
-theorem entrySize (strong : Strong E T) (deg : MinOut E T d)
-    (smaller : ∀ e, 0 < e → e < d → ∀ S, MinOut E S e → Long E S (2*e))
+/-- A longest exterior path with F initial has at most a−2 outneighbors
+on the path itself. All its other outneighbors are entrances in A. -/
+theorem entrySize (ori : Oriented E) (deg : MinOut E T d) (a3 : 3 ≤ a)
     (cap : ∀ z : Packing E, z.support ⊆ T → z.GirthAtLeast (a+1) → z.support.length ≤ 2*d) :
-    r.U.length + 1 ≤ 2*r.entries.length := by
+    d + 2 ≤ r.entries.length + a := by
   classical
-  have nonempty := r.entries_nonempty strong
-  have count := List.length_pos_iff.mpr nonempty
-  have spare := r.spareOrder
-  change r.U.length + a + r.b = 2*d at spare
-  have b := r.b_pos
-  by_cases large : d ≤ r.entries.length
-  · omega
-  have regionDeg : MinOut E r.region (d-r.entries.length) := by
-    obtain ⟨x,L,eq⟩ := List.exists_cons_of_ne_nil r.reserve_info.1.2.1
-    refine ⟨List.ne_nil_of_mem (r.F_region (by simp [eq] : x ∈ r.F)),?_⟩
-    intro v vr
-    have vt := (mem_select.mp (mem_select.mp vr).1).1
-    obtain ⟨K,nd,actual,out⟩ := deg.2 v vt
-    let S := select K (fun y => y ∈ r.region)
-    have nds : S.Nodup := select_nodup nd _
-    refine ⟨S,nds,?_,fun y h => ⟨(mem_select.mp h).2,(out y (mem_select.mp h).1).2⟩⟩
-    have limit := cardLE (select_nodup nd (fun y => y ∉ r.region)) (B := r.entries) (by
-      intro y hy
-      obtain ⟨hk,off⟩ := mem_select.mp hy
-      exact (r.region_arcs vr (out y hk).1 (out y hk).2).resolve_left off)
-    have equal := select_split K (fun y => y ∈ r.region)
-    dsimp [S]
-    omega
-  obtain ⟨x,L,y,w,nd,inside,size⟩ := smaller _ (by omega) (by omega) r.region regionDeg
-  let p : Path E := ⟨x,L,y,w,nd⟩
-  have bound := r.withSpares p (fun _ h => (mem_select.mp (mem_select.mp (inside h)).1).1)
-    (fun _ h hu => (mem_select.mp (mem_select.mp (inside h)).1).2 (r.inW.mpr (.inr hu))) cap
-  simp only [p,Path.vertices,List.length_append,List.length_singleton] at bound
+  obtain ⟨x,L,eq⟩ := List.exists_cons_of_ne_nil r.reserve_info.1.2.1
+  obtain ⟨_,q,_,sub,iq⟩ := mem_select.mp (r.F_region (by simp [eq] : x ∈ r.F))
+  let P := fun n => ∃ p : Path E, p.vertices ⊆ r.exterior ∧ Initial r.F p.vertices ∧
+    p.vertices.length = n
+  obtain ⟨_,⟨p,inside,ip,rfl⟩,best⟩ := maximum P r.exterior.length
+    ⟨_,cardLE q.simple sub,q,sub,iq,rfl⟩
+  have last := inside (by simp [Path.vertices] : p.last ∈ p.vertices)
+  have region : p.last ∈ r.region := mem_select.mpr ⟨last,p,rfl,inside,ip⟩
+  obtain ⟨K,nd,size,out⟩ := deg.2 p.last (mem_select.mp last).1
+  have heads (z) (hz : z ∈ K) (off : z ∉ r.entries) : z ∈ p.before ∧ E p.last z := by
+    obtain ⟨zt,arc⟩ := out z hz
+    have ext : z ∈ r.exterior := mem_select.mpr ⟨zt,fun zw =>
+      off (mem_select.mpr ⟨zw,p.last,region,arc⟩)⟩
+    have old : z ∈ p.vertices := by
+      apply Classical.byContradiction
+      intro fresh
+      obtain ⟨w,simple,sub'⟩ := push E p.walk p.simple inside arc ext fresh
+      have limit := best _ (cardLE simple sub') ⟨⟨_,_,_,w,simple⟩,sub',initialPush ip z,rfl⟩
+      simp [Path.vertices] at limit
+    refine ⟨(List.mem_append.mp old).resolve_right ?_,arc⟩
+    intro same
+    have e : z = p.last := by simpa using same
+    exact ori _ _ arc (e ▸ arc)
+  have n := cardLE (select_nodup nd (fun z => z ∈ r.entries)) (B := r.entries)
+    (fun _ h => (mem_select.mp h).2)
+  have split := select_split K (fun z => z ∈ r.entries)
+  apply Nat.le_of_not_gt
+  intro few
+  have many : a < (select K (fun z => z ∉ r.entries)).length + 2 := by omega
+  obtain ⟨C,cy,onP,large⟩ := closePathOriented E ori p.walk p.simple
+    (List.length_pos_iff.mp (by omega : 0 < (select K (fun z => z ∉ r.entries)).length))
+    (select_nodup nd _) (fun z h => heads z (mem_select.mp h).1 (mem_select.mp h).2)
+  have jsub : r.J.vertices ⊆ r.chosen.path.vertices := by
+    obtain ⟨B,e⟩ := r.suffix
+    rw [e]
+    exact List.subset_append_right _ _
+  have parts := List.pairwise_append.mp r.chosen.simple
+  have off (v) (vc : v ∈ C) := (mem_select.mp (inside (onP vc))).2
+  let pack : Packing E := {
+    path := r.J
+    spares := C :: r.chosen.spares
+    cycles := fun D h => (List.mem_cons.mp h).elim (fun e => e ▸ cy) (r.chosen.cycles _)
+    simple := List.pairwise_append.mpr ⟨r.J.simple,
+      List.pairwise_append.mpr ⟨cy.1,parts.2.1,fun v vc u hu e =>
+        off v vc (r.inW.mpr (.inr (e ▸ hu)))⟩,by
+        intro v hv u hu e
+        rcases List.mem_append.mp hu with h|h
+        · exact off u h (r.inW.mpr (.inl (e ▸ jsub hv)))
+        exact parts.2.2 v (jsub hv) u h e⟩ }
+  have bound := cap pack (by
+    intro v hv
+    rcases List.mem_append.mp hv with h|h
+    · exact r.s.sub (r.inW.mpr (.inl (jsub h)))
+    rcases List.mem_append.mp h with h|h
+    · exact (mem_select.mp (inside (onP h))).1
+    exact r.s.sub (r.inW.mpr (.inr h))) (by
+      intro D h
+      rcases List.mem_cons.mp h with rfl|h
+      · omega
+      exact r.legal _ h)
+  simp only [pack,Packing.support,List.flatten_cons,List.length_append] at bound
+  have lower := r.j_lower
+  have count := r.spareOrder
   omega
 
 theorem exitSize (ori : Oriented E) (deg : MinOut E T d) :

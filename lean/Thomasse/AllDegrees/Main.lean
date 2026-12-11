@@ -1,53 +1,29 @@
-import Thomasse.AllDegrees.CycleBalance
+import Thomasse.AllDegrees.Marking
 
 namespace Thomasse.AllDegrees
 universe u
 variable {V : Type u} {E : V → V → Prop}
 
-/-- Summing the cycle inequalities retains the surplus from any one
-active cycle. Inactive cycles may contribute additional entries. -/
-theorem sumCycles (F : List (List V)) (Y A : V → Prop) (D : Nat) (surp : 2 ≤ D)
-    (localBound : ∀ C ∈ F, 0 < (select C Y).length →
-      (select C Y).length + D ≤ (select C A).length + 1) :
-    (select F.flatten Y).length ≤ (select F.flatten A).length ∧
-    (0 < (select F.flatten Y).length →
-      (select F.flatten Y).length + D ≤ (select F.flatten A).length + 1) := by
-  induction F with
-  | nil => simp [select]
-  | cons C F ih =>
-    have rest := ih (fun K h => localBound K (List.mem_cons_of_mem _ h))
-    have here := localBound C (List.mem_cons_self ..)
-    simp only [List.flatten_cons,select_append,List.length_append]
-    by_cases h : 0 < (select C Y).length
-    · have hC := here h
-      omega
-    · omega
-
 /-- Thomassé's directed path conjecture. In any finite nonempty oriented
 graph of minimum outdegree at least d, some simple directed path has at
 least 2d arcs. The ambient vertex type need not be finite. -/
-theorem thomasse (ori : Oriented E) {T : List V} {d : Nat} (positive : 0 < d)
+theorem thomasse (ori : Oriented E) {T : List V} {d : Nat} (_positive : 0 < d)
     (deg : MinOut E T d) : Long E T (2*d) := by
-  induction d using Nat.strongRecOn generalizing T with
-  | ind d ih =>
-    apply Classical.byContradiction
-    intro no
-    obtain ⟨S,sub,strong,degree⟩ := sink E deg
-    have fail : ¬ Long E S (2*d) := fun p => no (mono E sub (Nat.le_refl _) p)
-    obtain ⟨a,lo,_,cap,⟨r⟩⟩ := counterexampleReturn positive ori degree strong fail
-    obtain ⟨surp,upper⟩ := r.surplusBounds ori degree strong (fun e ep ed X xd => ih e ed ep xd) cap
-    have sum := (sumCycles r.chosen.spares (fun x => x ∈ r.exits) (fun x => x ∈ r.entries)
-      r.surplus surp (fun C hc => r.cycleBalance ori degree lo surp cap (C := C) hc)).2
-    have nd := (List.pairwise_append.mp r.chosen.simple).2.1
-    have entries := countMembers (U := r.U) (S := r.entries) nd (select_nodup r.s.p.simple _) (r.entries_spare cap)
-    have exits := countMembers (U := r.U) (S := r.exits) nd (select_nodup nd _)
-      (fun _ h => (mem_select.mp h).1)
-    change 0 < (select r.U (fun x => x ∈ r.exits)).length →
-      (select r.U (fun x => x ∈ r.exits)).length + r.surplus ≤ (select r.U (fun x => x ∈ r.entries)).length+1 at sum
-    rw [exits,entries] at sum
-    have n := r.exitSize ori degree
-    have up := r.j_upper
-    omega
+  apply Classical.byContradiction
+  intro no
+  obtain ⟨S,sub,strong,degree⟩ := sink E deg
+  have fail : ¬ Long E S (2*d) := fun p => no (mono E sub (Nat.le_refl _) p)
+  obtain ⟨a,lo,large,cap⟩ := criticalThreshold ori degree fail
+  obtain ⟨s⟩ := reserveCycles large cap
+  obtain ⟨r⟩ := buildReturn s ori degree lo cap
+  obtain ⟨x,L,eq⟩ := List.exists_cons_of_ne_nil (r.entries_nonempty strong)
+  have xu := r.entries_spare cap (by simp [eq] : x ∈ r.entries)
+  obtain ⟨C,hc,_⟩ := List.mem_flatten.mp xu
+  have largeC := r.legal C hc
+  have count := cardLE (r.chosen.cycles _ hc).1 (B := r.U)
+    (fun _ h => List.mem_flatten.mpr ⟨C,hc,h⟩)
+  have small := r.smallSpare
+  exact r.markingContradiction ori degree lo (by omega) cap (r.entrySize ori degree lo cap)
 
 /-- The exact-length formulation, giving the walk, its distinct vertices
 and their containment in the original graph explicitly. -/

@@ -1,7 +1,7 @@
 import Thomasse.Counting
 
 /-! Endpoints on a fixed support. The family can restrict the legal configurations,
-the eligible free ends, and the roots. Successors outside the support are blank. -/
+the free ends and the roots. Successors outside the support are blank. -/
 namespace Thomasse.AllDegrees
 
 universe u v
@@ -17,41 +17,10 @@ structure EndFamily (V : Type u) (C : Type v) where
   unique : ∀ c x x' y, next c x = some y → next c x' = some y → x = x'
 
 namespace EndFamily
-variable (F : EndFamily V C) (ref : C) (eligible : V → Prop)
+variable (F : EndFamily V C) (ref : C)
 
 def Agrees (c : C) (R : V → Prop) : Prop :=
   ∀ x, ¬ R x → F.next c x = F.next ref x
-
-def Qualifies (R : V → Prop) : Prop :=
-  R (F.freeEnd ref) ∧ ∀ x, R x → eligible x ∧
-    ∃ c, F.freeEnd c = x ∧ F.Agrees ref c R
-
-/-- Union of all qualifying sets of tails. -/
-def Mobile (x : V) : Prop := ∃ R, F.Qualifies ref eligible R ∧ R x
-
-theorem mobileQualifies (initial : eligible (F.freeEnd ref)) :
-    F.Qualifies ref eligible (F.Mobile ref eligible) := by
-  constructor
-  · refine ⟨(· = F.freeEnd ref), ⟨rfl, ?_⟩, rfl⟩
-    rintro x rfl
-    exact ⟨initial, ref, rfl, fun _ _ => rfl⟩
-  · rintro x ⟨R, good, hx⟩
-    obtain ⟨ex, c, h, equal⟩ := good.2 x hx
-    exact ⟨ex, c, h, fun y hy => equal y (fun yr => hy ⟨R, good, yr⟩)⟩
-
-/-- Changing assignments on mobile tails and the new free end suffices
-to prove that this end was already mobile. -/
-theorem release (initial : eligible (F.freeEnd ref)) {c : C}
-    (can : eligible (F.freeEnd c))
-    (fixed : ∀ y, ¬ F.Mobile ref eligible y → y ≠ F.freeEnd c →
-      F.next c y = F.next ref y) : F.Mobile ref eligible (F.freeEnd c) := by
-  let R := F.Mobile ref eligible
-  have good := F.mobileQualifies ref eligible initial
-  refine ⟨fun y => R y ∨ y = F.freeEnd c, ⟨Or.inl good.1, ?_⟩, Or.inr rfl⟩
-  rintro y (hy | rfl)
-  · obtain ⟨ey, w, h, fix⟩ := good.2 y hy
-    exact ⟨ey, w, h, fun z hz => fix z (fun m => hz (Or.inl m))⟩
-  · exact ⟨can, c, rfl, fun z hz => fixed z (fun m => hz (.inl m)) (fun e => hz (.inr e))⟩
 
 def InImage (c : C) (R : V → Prop) (y : V) : Prop :=
   ∃ x, R x ∧ F.next c x = some y
@@ -69,12 +38,6 @@ theorem imageInvariant {R : V → Prop} {c : C} (fixed : F.Agrees ref c R) (y : 
     exact no ((F.unique a x v y arc ((eq v no).trans hv)) ▸ hx)
   exact ⟨subset fixed, subset fun x hx => (fixed x hx).symm⟩
 
-/-- Consecutive extra heads in a witness give an actual vertex of Z. -/
-theorem overlapOutside {R : V → Prop} {c : C} (fixed : F.Agrees ref c R)
-    {x y : V} (extraX : ¬ F.InImage ref R x) (extraY : ¬ F.InImage ref R y)
-    (arc : F.next c x = some y) : ¬ R x ∧ ¬ F.InImage ref R x :=
-  ⟨fun hx => extraY ((F.imageInvariant ref fixed y).mp ⟨x, hx, arc⟩), extraX⟩
-
 end EndFamily
 
 /-- Restrict a finite vertex list by a (possibly noncomputable) predicate. -/
@@ -90,37 +53,6 @@ theorem select_nodup {W : List V} (nd : W.Nodup) (P : V → Prop) :
 theorem select_split (W : List V) (P : V → Prop) :
     (select W P).length + (select W (fun x => ¬ P x)).length = W.length := by
   classical simpa [select] using partitionSize (fun x => decide (P x)) W
-
-/-- Lemma 2. In any agreeing configuration, the ends in R are exactly
-the tails left over after counting the distinct images in Q. -/
-theorem EndFamily.countEnds (F : EndFamily V C) (ref c : C) {R : V → Prop}
-    (fixed : F.Agrees ref c R) (W : List V) (nd : W.Nodup)
-    (inside : ∀ x y, F.next c x = some y → x ∈ W ∧ y ∈ W) :
-    (select W (F.InImage ref R)).length +
-      (select (select W R) (fun x => F.next c x = none)).length = (select W R).length := by
-  classical
-  let tails := select W R
-  let heads := tails.filterMap (F.next c)
-  have distinct : heads.Nodup := (select_nodup nd R).filterMap (F.next c) (by
-    intro x z ne y xy y' zy eq
-    subst y'
-    exact ne (F.unique c x z y xy zy))
-  have same (y) : y ∈ heads ↔ y ∈ select W (F.InImage ref R) := by
-    constructor
-    · intro h
-      obtain ⟨x,hx,arc⟩ := List.mem_filterMap.mp h
-      exact mem_select.mpr ⟨(inside x y arc).2,(F.imageInvariant ref fixed y).mp
-        ⟨x,(mem_select.mp hx).2,arc⟩⟩
-    · intro h
-      obtain ⟨x,hx,arc⟩ := (F.imageInvariant ref fixed y).mpr (mem_select.mp h).2
-      exact List.mem_filterMap.mpr ⟨x,mem_select.mpr ⟨(inside x y arc).1,hx⟩,arc⟩
-  have count := Nat.le_antisymm (cardLE distinct (fun {y} h => (same y).mp h))
-    (cardLE (select_nodup nd _) (fun {y} h => (same y).mpr h))
-  rw [← count]
-  change (tails.filterMap (F.next c)).length + (select tails (fun x => F.next c x = none)).length = tails.length
-  induction tails with
-  | nil => simp [select]
-  | cons x xs ih => cases h : F.next c x <;> simp [select,h] at ih ⊢ <;> omega
 
 /-- Every nonempty induced oriented graph has a vertex with internal
 outdegree strictly below half its order. -/
@@ -140,53 +72,109 @@ theorem sparseRow {E : V → V → Prop} (ori : Oriented E) {I : List V}
   dsimp [d] at impossible
   omega
 
-/-- Equation (1) in the form used in both applications. If the intersection
-is empty every prescribed row works. Otherwise a row inside the intersection
-has the strengthened lower bound. Counts are doubled to avoid division. -/
-theorem extraHeadBound {E : V → V → Prop} (ori : Oriented E)
-    (W : List V) (nd : W.Nodup) (R Q : V → Prop) (d : Nat)
-    (deg : ∀ w ∈ W, R w → d ≤ (select W (E w)).length) :
-    let I := select W (fun w => R w ∧ Q w)
-    let q := (select W Q).length
-    let p := fun w => (select W (fun y => E w y ∧ ¬ Q y)).length
-    (∀ w ∈ W, R w → d ≤ p w + q) ∧
-      (I ≠ [] → ∃ w ∈ I, 2*d + I.length + 1 ≤ 2*p w + 2*q) := by
+namespace EndFamily
+variable (F : EndFamily V C) (ref : C) (allowed : C → Prop)
+
+/-- A switch changes only the assignments of the old and new free ends.
+All nonroots retain a unique predecessor, so the head transferred from
+the new end to the old end is determined. -/
+inductive Reach : C → Prop where
+  | start : Reach ref
+  | step {p q : C} : Reach p → allowed q →
+      (∀ x, x ≠ F.freeEnd q → x ≠ F.freeEnd p → F.next q x = F.next p x) → Reach q
+
+def Ends (x : V) := ∃ p, F.Reach ref allowed p ∧ F.freeEnd p = x
+
+theorem permitted (ok : allowed ref) {p : C} (reach : F.Reach ref allowed p) : allowed p := by
+  cases reach with
+  | start => exact ok
+  | step _ legal _ => exact legal
+
+theorem unchanged {p : C} (reach : F.Reach ref allowed p) :
+    F.Agrees ref p (F.Ends ref allowed) := by
+  induction reach with
+  | start => exact fun _ _ => rfl
+  | @step p q h g eq ih =>
+    intro x nx
+    exact (eq x (fun e => nx ⟨q,.step h g eq,e.symm⟩) (fun e => nx ⟨p,h,e.symm⟩)).trans (ih x nx)
+
+/-- The heads with changeable predecessors are exactly the images of
+reachable free ends under any reachable configuration's assignments. -/
+theorem pairing (blank : ∀ c, F.next c (F.freeEnd c) = none)
+    {p : C} (reach : F.Reach ref allowed p) {x y : V} (used : F.next p x = some y) :
+    F.Ends ref allowed x ↔ ∃ q, F.Reach ref allowed q ∧ F.next q x ≠ some y := by
+  constructor
+  · rintro ⟨q,h,rfl⟩
+    exact ⟨q,h,by rw [blank]; simp⟩
+  · rintro ⟨q,h,change⟩
+    exact Classical.byContradiction fun outside =>
+      change (((F.unchanged ref allowed h) x outside).trans
+        (((F.unchanged ref allowed reach) x outside).symm.trans used))
+
+/-- Each root is counted once in B and the current free end has no image. -/
+theorem headCount {W : List V} (nd : W.Nodup) (roots : List V)
+    (endW : ∀ c, F.freeEnd c ∈ W) (blank : ∀ c, F.next c (F.freeEnd c) = none) :
+    (select W (fun y => F.InImage ref (F.Ends ref allowed) y ∨ y ∈ roots)).length + 1 ≤
+    (select W (F.Ends ref allowed)).length + roots.length := by
   classical
-  dsimp only
-  let I := select W (fun w => R w ∧ Q w)
-  let Qonly := select (select W Q) (fun x => ¬ R x)
-  let extra := fun w => select W (fun y => E w y ∧ ¬ Q y)
-  have rows (w : V) (hw : w ∈ W) (hr : R w) :
-      d ≤ (extra w).length + (select W Q).length := by
-    have bound := cardLE (select_nodup nd (E w)) (B := extra w ++ select W Q) (by
-      intro y hy
-      obtain ⟨yw, edge⟩ := mem_select.mp hy
-      by_cases qy : Q y
-      · exact List.mem_append_right _ (mem_select.mpr ⟨yw,qy⟩)
-      · exact List.mem_append_left _ (mem_select.mpr ⟨yw,edge,qy⟩))
-    simpa using Nat.le_trans (deg w hw hr) bound
-  refine ⟨rows, ?_⟩
-  intro ne
-  obtain ⟨w, wi, low⟩ := sparseRow ori (I := I) (select_nodup nd _) ne
-  have member := mem_select.mp wi
-  have de := deg w member.1 member.2.1
-  have partition : I.length + Qonly.length = (select W Q).length := by
-    have same : select (select W Q) R = I := by
-      simp [I, select, List.filter_filter, Bool.and_comm]
-    simpa [Qonly, same] using select_split (select W Q) R
-  have size := cardLE (select_nodup nd (E w))
-    (B := extra w ++ Qonly ++ select I (E w)) (by
-      intro y hy
-      obtain ⟨yw, edge⟩ := mem_select.mp hy
-      by_cases qy : Q y
-      · by_cases ry : R y
-        · exact List.mem_append_right _ (mem_select.mpr ⟨mem_select.mpr ⟨yw,ry,qy⟩, edge⟩)
-        · exact List.mem_append_left _ (List.mem_append_right _
-            (mem_select.mpr ⟨mem_select.mpr ⟨yw,qy⟩,ry⟩))
-      · exact List.mem_append_left _ (List.mem_append_left _ (mem_select.mpr ⟨yw,edge,qy⟩)))
-  simp only [List.length_append] at size
-  refine ⟨w, wi, ?_⟩
-  change 2*d + I.length + 1 ≤ 2*(extra w).length + 2*(select W Q).length
+  let R := F.Ends ref allowed
+  let Q := F.InImage ref R
+  let covered := select W R
+  have member : F.freeEnd ref ∈ covered := mem_select.mpr ⟨endW ref,ref,.start,rfl⟩
+  let usable := covered.erase (F.freeEnd ref)
+  have inc : select W (fun y => Q y ∨ y ∈ roots) ⊆ usable.filterMap (F.next ref) ++ roots := by
+    intro y hy
+    rcases (mem_select.mp hy).2 with ⟨x,h,assigned⟩|root
+    · have xw : x ∈ W := by obtain ⟨q,_,rfl⟩ := h; exact endW q
+      have ne : x ≠ F.freeEnd ref := by intro e; rw [e,blank] at assigned; contradiction
+      exact List.mem_append_left _ (List.mem_filterMap.mpr
+        ⟨x,(List.mem_erase_of_ne ne).mpr (mem_select.mpr ⟨xw,h⟩),assigned⟩)
+    exact List.mem_append_right _ root
+  have sz := cardLE (select_nodup nd _) inc
+  rw [List.length_append] at sz
+  have lim := List.length_filterMap_le (F.next ref) usable
+  have len : usable.length = covered.length - 1 := List.length_erase_of_mem member
+  have pos := List.length_pos_of_mem member
+  change (select W (fun y => Q y ∨ y ∈ roots)).length + 1 ≤ covered.length + _
   omega
 
+
+/-- In particular |Q|+1=|R| whenever every other reachable end has
+an assigned arc in the initial configuration. -/
+theorem pairSize {W : List V} (nd : W.Nodup)
+    (endW : ∀ c, F.freeEnd c ∈ W) (blank : ∀ c, F.next c (F.freeEnd c) = none)
+    (active : ∀ x ∈ W, F.Ends ref allowed x → x ≠ F.freeEnd ref →
+      ∃ y ∈ W, F.next ref x = some y) :
+    (select W (F.InImage ref (F.Ends ref allowed))).length + 1 =
+      (select W (F.Ends ref allowed)).length := by
+  classical
+  let R := F.Ends ref allowed
+  let Q := F.InImage ref R
+  have le : (select W Q).length + 1 ≤ (select W R).length := by
+    simpa [Q,R] using F.headCount ref allowed nd [] endW blank
+  apply Nat.le_antisymm le
+  have member : F.freeEnd ref ∈ select W R := mem_select.mpr ⟨endW ref,ref,.start,rfl⟩
+  let L := (select W R).erase (F.freeEnd ref)
+  let f := fun x => (F.next ref x).getD x
+  have info (x) (hx : x ∈ L) : f x ∈ select W Q ∧ F.next ref x = some (f x) := by
+    obtain ⟨xw,rx⟩ := mem_select.mp (List.mem_of_mem_erase hx)
+    have ne : x ≠ F.freeEnd ref := fun e => (select_nodup nd R).not_mem_erase (e ▸ hx)
+    obtain ⟨y,yw,arc⟩ := active x xw rx ne
+    have eq : f x = y := by simp [f,arc]
+    rw [eq]
+    exact ⟨mem_select.mpr ⟨yw,x,rx,arc⟩,arc⟩
+  have simple : (L.map f).Nodup := by
+    have n : L.Nodup := (select_nodup nd R).erase _
+    apply List.pairwise_map.mpr (n.imp_of_mem ?_)
+    intro x y hx hy ne eq
+    exact ne (F.unique ref x y (f y) (eq ▸ (info x hx).2) (info y hy).2)
+  have limit := cardLE simple (B := select W Q) (by
+    intro y hy
+    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hy
+    exact (info x hx).1)
+  rw [List.length_map,show L.length = _ from List.length_erase_of_mem member] at limit
+  change (select W R).length ≤ (select W Q).length + 1
+  omega
+
+end EndFamily
 end Thomasse.AllDegrees

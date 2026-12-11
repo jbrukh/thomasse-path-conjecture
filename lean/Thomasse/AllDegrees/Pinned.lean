@@ -5,8 +5,8 @@ universe u
 variable {V : Type u} {E : V → V → Prop} {W : List V} {a : Nat} {α β : V} {Y : V → Prop}
 
 /-- Two fixed roots, a free path, a pinned path and the spare cycles.
-The short-path alternative keeps the specific marked internal arc. -/
-structure Pinned (E : V → V → Prop) (W : List V) (a : Nat) (α β : V) (Y : V → Prop) where
+The pinned end sends arcs to both starts. -/
+structure Pinned (E : V → V → Prop) (W : List V) (a : Nat) (α β : V) where
   H : Packing E
   K : Path E
   apart : ∀ x ∈ K.vertices, x ∉ H.support
@@ -15,10 +15,9 @@ structure Pinned (E : V → V → Prop) (W : List V) (a : Nat) (α β : V) (Y : 
   roots : (K.first = α ∧ H.path.first = β) ∨ (K.first = β ∧ H.path.first = α)
   toK : E K.last K.first
   toH : E K.last H.path.first
-  pin : a < K.vertices.length ∨ (K.first = α ∧ ∃ j γ, (j,γ) ∈ K.edges ∧ Y γ ∧ E j β)
 
 namespace Pinned
-variable (p : Pinned E W a α β Y)
+variable (p : Pinned E W a α β)
 
 theorem roots_ne : p.K.first ≠ p.H.path.first := by
   intro eq
@@ -30,13 +29,22 @@ theorem rootEq (x : V) : x = p.K.first ∨ x = p.H.path.first ↔ x = α ∨ x =
 theorem nodes : (p.K.vertices ++ p.H.support).Nodup :=
   List.pairwise_append.mpr ⟨p.K.simple,p.H.simple,fun x hx _ hy e => p.apart x hx (e ▸ hy)⟩
 
-theorem attainable (A : V → Prop) (ha : A α) (hy : Y β) :
+/-- Either K can be closed, or a cut in K supplies the alternative
+entrance from Y. This property is needed only for the two-cut lemma. -/
+def certificate (exits : V → Prop) : Prop :=
+  a < p.K.vertices.length ∨ (p.K.first = α ∧
+    ∃ j γ, (j,γ) ∈ p.K.edges ∧ exits γ ∧ E j β)
+
+def allowed (q : Pinned E W a α β) : Prop :=
+  q.K.last = p.K.last ∧ (q.K = p.K ∨ a < q.K.vertices.length)
+
+theorem attainable (A : V → Prop) (ha : A α) (hy : Y β) (cert : p.certificate Y) :
     Attainable E W a A p.H.path.last ∧ Attainable E W a Y p.H.path.last := by
   have lift {X U : List V} {P Q : V → Prop} {w : V} (h : Attainable E X a P w)
       (same : ∀ x, x ∈ X ↔ x ∈ U) (start : ∀ x, P x → Q x) : Attainable E U a Q w := by
     obtain ⟨c,mem,legal,first,last⟩ := h
     exact ⟨c,fun x => (mem x).trans (same x),legal,start _ first,last⟩
-  rcases p.pin with long|⟨root,j,γ,mark,yγ,cross⟩
+  rcases cert with long|⟨root,j,γ,mark,yγ,cross⟩
   · obtain ⟨k,h⟩ := longPinStarts p.H p.K p.legal long p.apart p.toK p.toH
     rcases p.roots with ⟨u,v⟩|⟨u,v⟩
     · exact ⟨lift k p.covers (fun x e => (e.trans u) ▸ ha),
@@ -117,8 +125,8 @@ theorem pin_mem : p.K.last ∈ W :=
 theorem free_mem : p.H.path.last ∈ W :=
   (p.covers _).mp (List.mem_append_right _ (p.H.path_subset (by simp [Path.vertices])))
 
-noncomputable def family (E : V → V → Prop) (W : List V) (a : Nat) (α β : V) (Y : V → Prop) :
-    EndFamily V (Pinned E W a α β Y) where
+noncomputable def family (E : V → V → Prop) (W : List V) (a : Nat) (α β : V) :
+    EndFamily V (Pinned E W a α β) where
   next p := p.next
   freeEnd p := p.H.path.last
   nonroot y := y ∈ W ∧ ¬ (y = α ∨ y = β)
@@ -144,7 +152,7 @@ noncomputable def family (E : V → V → Prop) (W : List V) (a : Nat) (α β : 
     (List.nodup_cons.mp (List.nodup_cons.mp (p.edgeHeads.nodup_iff.mpr p.nodes)).2).2
     (p.next_iff.mp h) (p.next_iff.mp g)
 
-theorem next_congr {q : Pinned E W a α β Y} {x : V}
+theorem next_congr {q : Pinned E W a α β} {x : V}
     (same : ∀ y, (x,y) ∈ p.edges ↔ (x,y) ∈ q.edges) : p.next x = q.next x := by
   cases e : p.next x with
   | none =>
@@ -156,7 +164,7 @@ theorem next_congr {q : Pinned E W a α β Y} {x : V}
 /-- Replace the free packing without disturbing the pin. -/
 def withFree (q : Packing E) (root : q.path.first = p.H.path.first)
     (same : ∀ x, x ∈ q.support ↔ x ∈ p.H.support) (legal : q.GirthAtLeast (a+1)) :
-    Pinned E W a α β Y where
+    Pinned E W a α β where
   H := q
   K := p.K
   apart x hx hm := p.apart x hx ((same x).mp hm)
@@ -165,7 +173,6 @@ def withFree (q : Packing E) (root : q.path.first = p.H.path.first)
   roots := by rw [root]; exact p.roots
   toK := p.toK
   toH := root ▸ p.toH
-  pin := p.pin
 
 theorem withFree_fixed (q : Packing E) (root same legal) {x : V} (agree : q.next x = p.H.next x) :
     (p.withFree q root same legal).next x = p.next x := by
